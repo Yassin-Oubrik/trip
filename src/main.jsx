@@ -22,10 +22,12 @@ import LearnTifinagh from "./tifinagh/index.jsx";
 import Favorites from "./favorites/index.jsx";
 import Settings from "./settings/index.jsx";
 import { LanguageProvider } from "./components/providers/language-provider.jsx";
+import CustomCursor from "./components/custom/CustomCursor.jsx";
 
 function RootLayout() {
   return (
     <>
+      <CustomCursor />
       <Header />
       <Outlet />
       <Toaster />

@@ -36,11 +36,42 @@ const itemVariants = {
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 
 /* ── Premium Cinematic AI Loading Overlay ── */
+function SkeletonCard({ progress, index }) {
+  const isActive = progress > (index * 20) || progress > 80;
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 40, filter: "blur(8px)" }}
+      animate={isActive ? { opacity: 1, x: 0, filter: "blur(0px)" } : { opacity: 0, x: 40, filter: "blur(8px)" }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+      className="w-full max-w-[420px] ml-auto rounded-3xl border border-white/[0.08] bg-white/[0.02] p-5 backdrop-blur-md shadow-2xl relative overflow-hidden"
+    >
+      <motion.div
+        className="absolute inset-0 z-0"
+        style={{ background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 50%, transparent 100%)" }}
+        animate={{ x: ["-100%", "200%"] }}
+        transition={{ duration: 2, repeat: Infinity, ease: "linear", delay: index * 0.4 }}
+      />
+      <div className="relative z-10 flex items-center gap-4">
+        <div className="h-12 w-12 rounded-2xl bg-white/10 animate-pulse border border-white/5" />
+        <div className="space-y-2 flex-1">
+          <div className="h-2 w-1/4 rounded-full bg-cyan-400/30" />
+          <div className="h-3 w-2/3 rounded-full bg-white/10" />
+        </div>
+      </div>
+      <div className="relative z-10 mt-5 space-y-2.5">
+        <div className="h-1.5 w-full rounded-full bg-white/5" />
+        <div className="h-1.5 w-5/6 rounded-full bg-white/5" />
+        <div className="h-1.5 w-4/6 rounded-full bg-white/5" />
+      </div>
+    </motion.div>
+  );
+}
+
 function AiLoadingOverlay({ step, progress }) {
   const [previewIdx, setPreviewIdx] = useState(0);
 
   useEffect(() => {
-    const t = setInterval(() => setPreviewIdx(i => (i + 1) % PREVIEW_CITIES.length), 2200);
+    const t = setInterval(() => setPreviewIdx(i => (i + 1) % PREVIEW_CITIES.length), 2600);
     return () => clearInterval(t);
   }, []);
 
@@ -51,19 +82,18 @@ function AiLoadingOverlay({ step, progress }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.4 } }}
-      className="fixed inset-0 z-[60] flex items-center justify-center"
-      style={{ background: "rgba(6,8,14,0.92)", backdropFilter: "blur(24px) saturate(1.3)" }}
+      exit={{ opacity: 0, transition: { duration: 0.8, ease: "easeInOut" } }}
+      className="fixed inset-0 z-[100] flex flex-col md:flex-row overflow-hidden bg-[#030407]"
     >
-      {/* Animated background destination preview */}
+      {/* Background imagery spanning full screen */}
       <AnimatePresence mode="wait">
         <motion.div
           key={previewCity}
           initial={{ opacity: 0, scale: 1.1, filter: "blur(12px)" }}
-          animate={{ opacity: 0.25, scale: 1, filter: "blur(0px)" }}
+          animate={{ opacity: 0.35, scale: 1, filter: "blur(0px)" }}
           exit={{ opacity: 0, filter: "blur(8px)" }}
-          transition={{ duration: 1.4, ease: "easeOut" }}
-          className="absolute inset-0"
+          transition={{ duration: 1.8, ease: "easeOut" }}
+          className="absolute inset-0 pointer-events-none"
         >
           <img
             src={previewImg}
@@ -71,38 +101,21 @@ function AiLoadingOverlay({ step, progress }) {
             className="h-full w-full object-cover"
             onError={e => { e.currentTarget.style.opacity = "0"; }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background/95" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#030407] via-[#030407]/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#030407] via-transparent to-transparent" />
         </motion.div>
       </AnimatePresence>
 
       {/* Ambient glow orbs */}
-      <div className="pointer-events-none absolute top-1/4 left-1/4 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[100px]" />
-      <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-[500px] w-[500px] rounded-full bg-purple-500/10 blur-[100px]" />
+      <div className="pointer-events-none absolute top-0 left-0 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/4 rounded-full bg-cyan-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute bottom-0 right-0 h-[800px] w-[800px] translate-x-1/4 translate-y-1/4 rounded-full bg-purple-500/10 blur-[120px]" />
 
-      {/* Main card */}
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0, y: 30 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="relative z-10 w-full max-w-[480px] mx-4 overflow-hidden rounded-3xl"
-        style={{
-          background: "rgba(10,12,20,0.85)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          boxShadow: "0 0 0 1px rgba(6,182,212,0.1), 0 40px 80px rgba(0,0,0,0.8), 0 0 80px rgba(6,182,212,0.08)",
-          backdropFilter: "blur(40px) saturate(1.5)",
-        }}
-      >
-        {/* Top gradient bar */}
-        <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
-
-        {/* Inner glow */}
-        <div className="absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-64 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
-
-        <div className="relative p-8 md:p-10">
+      {/* Left Panel: Progress & Status */}
+      <div className="relative z-10 flex flex-1 flex-col justify-center px-8 md:px-16 lg:px-24">
+        <div className="max-w-[480px]">
           {/* Icon cluster */}
-          <div className="mx-auto mb-8 relative w-20 h-20">
-            <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/[0.1] bg-gradient-to-br from-cyan-500/20 to-purple-500/20 shadow-xl shadow-cyan-500/20">
+          <div className="mb-10 relative w-20 h-20">
+            <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/[0.1] bg-gradient-to-br from-cyan-500/20 to-purple-500/20 shadow-2xl shadow-cyan-500/20 backdrop-blur-md">
               <motion.div
                 animate={{ rotate: [0, 8, -8, 0], scale: [1, 1.05, 1] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
@@ -127,128 +140,143 @@ function AiLoadingOverlay({ step, progress }) {
             </motion.div>
           </div>
 
-          <h2 className="text-center text-2xl font-bold tracking-tight text-white">
-            Morocco AI Engine
-          </h2>
+          <motion.h2 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-2"
+          >
+            Crafting Journey
+          </motion.h2>
+          
           <AnimatePresence mode="wait">
             <motion.p
               key={previewCity}
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="mt-1.5 text-center text-sm text-cyan-400 font-medium"
+              className="text-lg text-cyan-400 font-medium"
             >
               Analyzing {previewCity} topography…
             </motion.p>
           </AnimatePresence>
 
-          {/* Progress bar */}
-          <div className="mt-6 relative h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
-            <motion.div
-              className="h-full rounded-full"
-              style={{
-                background: "linear-gradient(90deg, #06b6d4, #a855f7, #06b6d4)",
-                backgroundSize: "200% 100%",
-              }}
-              initial={{ width: "0%" }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-            />
-            {/* Shimmer on progress */}
-            <motion.div
-              className="absolute inset-0 opacity-60"
-              style={{
-                background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)",
-                backgroundSize: "200% 100%",
-              }}
-              animate={{ backgroundPosition: ["200% 0", "-200% 0"] }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-            />
-          </div>
+          {/* Progress Section */}
+          <div className="mt-12 w-full max-w-sm">
+            <div className="flex justify-between text-xs text-muted-foreground/60 mb-3 font-medium tracking-wide uppercase">
+              <span>System Status</span>
+              <motion.span
+                key={Math.round(progress)}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-cyan-400/80 font-mono"
+              >
+                {Math.round(progress)}%
+              </motion.span>
+            </div>
+            
+            <div className="relative h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+              <motion.div
+                className="absolute left-0 top-0 bottom-0 rounded-full"
+                style={{
+                  background: "linear-gradient(90deg, #06b6d4, #a855f7, #06b6d4)",
+                  backgroundSize: "200% 100%",
+                }}
+                initial={{ width: "0%" }}
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+              />
+              <motion.div
+                className="absolute inset-0 opacity-60"
+                style={{
+                  background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.6) 50%, transparent 100%)",
+                  backgroundSize: "200% 100%",
+                }}
+                animate={{ backgroundPosition: ["200% 0", "-200% 0"] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+              />
+            </div>
 
-          {/* % counter */}
-          <div className="mt-2 flex justify-between text-[10px] text-muted-foreground/50">
-            <span>AI Processing</span>
-            <motion.span
-              key={Math.round(progress)}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="font-mono text-cyan-400/70"
-            >
-              {Math.round(progress)}%
-            </motion.span>
-          </div>
-
-          {/* Current step text */}
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={step}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.3 }}
-              className="mt-4 text-center text-sm font-medium text-foreground/80"
-            >
-              {step}
-            </motion.p>
-          </AnimatePresence>
-
-          {/* Step checklist */}
-          <div className="mt-5 space-y-2">
-            {STEP_MESSAGES.map((s, i) => {
-              const done = progress > s.pct;
-              const active = !done && progress >= (STEP_MESSAGES[i - 1]?.pct ?? 0);
-              return (
-                <motion.div
-                  key={s.text}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: done || active ? 1 : 0.25, x: 0 }}
-                  transition={{ delay: i * 0.06, duration: 0.35 }}
-                  className="flex items-center gap-2.5"
-                >
-                  <div
-                    className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
-                      done
-                        ? "border-cyan-400/60 bg-cyan-500/15 shadow-sm shadow-cyan-500/20"
-                        : active
-                        ? "border-white/20 bg-white/5"
-                        : "border-white/8"
-                    }`}
+            {/* Checklist */}
+            <div className="mt-8 space-y-3">
+              {STEP_MESSAGES.map((s, i) => {
+                const done = progress > s.pct;
+                const active = !done && progress >= (STEP_MESSAGES[i - 1]?.pct ?? 0);
+                return (
+                  <motion.div
+                    key={s.text}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: done || active ? 1 : 0.3, x: 0 }}
+                    transition={{ duration: 0.4 }}
+                    className="flex items-center gap-3"
                   >
-                    {done && <Check className="h-3 w-3 text-cyan-400" />}
-                    {active && (
-                      <motion.span
-                        animate={{ scale: [1, 1.4, 1] }}
-                        transition={{ duration: 0.8, repeat: Infinity }}
-                        className="h-1.5 w-1.5 rounded-full bg-cyan-400"
-                      />
-                    )}
-                  </div>
-                  <span className="text-xs mr-2">{s.icon}</span>
-                  <span
-                    className={`text-xs transition-colors duration-300 ${
-                      done
-                        ? "text-foreground/90"
-                        : active
-                        ? "text-muted-foreground"
-                        : "text-muted-foreground/30"
-                    }`}
-                  >
-                    {s.text}
-                  </span>
-                </motion.div>
-              );
-            })}
+                    <div
+                      className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
+                        done
+                          ? "border-cyan-400/60 bg-cyan-500/15 shadow-[0_0_10px_rgba(34,211,238,0.2)]"
+                          : active
+                          ? "border-white/20 bg-white/5"
+                          : "border-white/5"
+                      }`}
+                    >
+                      {done && <Check className="h-3.5 w-3.5 text-cyan-400" />}
+                      {active && (
+                        <motion.span
+                          animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
+                          transition={{ duration: 1, repeat: Infinity }}
+                          className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+                        />
+                      )}
+                    </div>
+                    <span className="text-sm opacity-80">{s.icon}</span>
+                    <span
+                      className={`text-sm tracking-wide transition-colors duration-300 ${
+                        done
+                          ? "text-white"
+                          : active
+                          ? "text-white/80"
+                          : "text-white/30"
+                      }`}
+                    >
+                      {s.text}
+                    </span>
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
+        </div>
+      </div>
 
-          <p className="mt-6 text-center text-[10px] text-muted-foreground/30 tracking-wide">
-            Premium fallback itinerary ready if AI is slow
-          </p>
+      {/* Right Panel: Skeleton Animation */}
+      <div className="relative z-10 hidden md:flex flex-1 flex-col justify-center px-12 pb-12 pt-16">
+        <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.15]">
+          <motion.svg width="100%" height="80%" viewBox="0 0 400 400" preserveAspectRatio="none">
+             <motion.path 
+               d="M 50 350 C 150 200, 250 300, 350 50" 
+               stroke="url(#route-gradient)" 
+               strokeWidth="3" 
+               fill="none" 
+               strokeDasharray="1000"
+               initial={{ strokeDashoffset: 1000 }}
+               animate={{ strokeDashoffset: 0 }}
+               transition={{ duration: 5, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" }}
+             />
+             <defs>
+               <linearGradient id="route-gradient" x1="0" y1="0" x2="1" y2="1">
+                 <stop offset="0%" stopColor="#06b6d4" />
+                 <stop offset="100%" stopColor="#a855f7" />
+               </linearGradient>
+             </defs>
+          </motion.svg>
         </div>
 
-        {/* Bottom gradient bar */}
-        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-purple-400/30 to-transparent" />
-      </motion.div>
+        <div className="flex flex-col gap-5 relative z-10">
+           <SkeletonCard progress={progress} index={1} />
+           <SkeletonCard progress={progress} index={2} />
+           <SkeletonCard progress={progress} index={3} />
+           <SkeletonCard progress={progress} index={4} />
+        </div>
+      </div>
     </motion.div>
   );
 }
@@ -320,6 +348,7 @@ function CreateTrip() {
     setLoading(true);
     setStepProgress(0);
 
+    const startTime = Date.now();
     let stepIdx = 0;
     setAiStep(STEP_MESSAGES[stepIdx].text);
     const stepTimer = setInterval(() => {
@@ -353,6 +382,15 @@ function CreateTrip() {
       isMockData = true;
     }
 
+    setStepProgress(95);
+
+    // Enforce a minimum cinematic loading duration of 5.5s
+    const elapsedTime = Date.now() - startTime;
+    const minLoadingTime = 5500;
+    if (elapsedTime < minLoadingTime) {
+      await new Promise(r => setTimeout(r, minLoadingTime - elapsedTime));
+    }
+
     setStepProgress(98);
 
     try {
@@ -366,7 +404,13 @@ function CreateTrip() {
         tripData,
       };
       const savedTrip = editingTripId ? updateTripById(editingTripId, payload) : saveTrip(payload);
+      
       setStepProgress(100);
+      setAiStep("Finalizing itinerary...");
+      
+      // Wait a tiny bit at 100% so the user sees the bar fill up
+      await new Promise(r => setTimeout(r, 600));
+
       toast(isMockData ? "Trip created with premium fallback data ✨" : editingTripId ? "Trip updated ✨" : "AI trip generated ✨");
       navigate(`/view-trip/${savedTrip?.id || payload.id}`);
     } catch {

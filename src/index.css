@@ -433,6 +433,13 @@
   border-radius: 4px;
 }
 
+/* ─── Custom Cursor System ──────────────────────────── */
+@media (pointer: fine) {
+  body, button, a, input, select, textarea, .glass-panel, .selection-card {
+    cursor: none !important;
+  }
+}
+
 /* ─── Leaflet premium overrides ──────────────────────── */
 .leaflet-container {
   font-family: "Outfit", "Poppins", sans-serif;
