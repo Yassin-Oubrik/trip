@@ -4,6 +4,7 @@ import { Mail, MessageCircle, HelpCircle, AlertCircle, X, Send, MapPin } from "l
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import emailjs from "@emailjs/browser";
 
 export default function GlobalSupportModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,10 +23,42 @@ export default function GlobalSupportModal() {
     };
   }, []);
 
-  const handleSubmit = (e) => {
+  const [isSending, setIsSending] = useState(false);
+  const [emailData, setEmailData] = useState({ email: "", message: "" });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    toast("Support request sent successfully!");
-    setTimeout(() => setIsOpen(false), 1000);
+    if (!emailData.email || !emailData.message) return;
+
+    setIsSending(true);
+    try {
+      // Send email using EmailJS to yassinoubrik2020@gmail.com
+      // The user must configure these in their .env
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_placeholder",
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_placeholder",
+        {
+          to_email: "yassinoubrik2020@gmail.com",
+          from_email: emailData.email,
+          message: emailData.message,
+          category: "General Support",
+        },
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "public_key_placeholder"
+      );
+
+      toast.success("Support request sent successfully!");
+      setEmailData({ email: "", message: "" });
+      setTimeout(() => setIsOpen(false), 1000);
+    } catch (error) {
+      console.error("EmailJS Error:", error);
+      toast.error(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID 
+          ? "Failed to send email. Please try again."
+          : "EmailJS is not configured. Please add your credentials to .env."
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleAIHelp = () => {
@@ -96,24 +129,55 @@ export default function GlobalSupportModal() {
               {activeTab === "contact" && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 mb-4">
-                    <button className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition hover:bg-white/[0.04]">
-                      <Mail className="h-6 w-6 text-cyan-400" />
-                      <span className="text-xs font-medium">Email Us</span>
+                    <button 
+                      type="button"
+                      className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition-all duration-300 hover:bg-cyan-500/10 hover:border-cyan-500/30 group"
+                    >
+                      <Mail className="h-6 w-6 text-cyan-400 group-hover:scale-110 transition-transform duration-300" />
+                      <span className="text-xs font-medium group-hover:text-cyan-400 transition-colors">Email Us</span>
                     </button>
-                    <button className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition hover:bg-white/[0.04]">
-                      <MessageCircle className="h-6 w-6 text-green-400" />
-                      <span className="text-xs font-medium">WhatsApp</span>
-                    </button>
+                    <a 
+                      href="https://wa.me/212000000000" // Replace with actual number e.g. 212600000000
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition-all duration-300 hover:bg-green-500/10 hover:border-green-500/30 group"
+                    >
+                      <MessageCircle className="h-6 w-6 text-green-400 group-hover:scale-110 transition-transform duration-300" />
+                      <span className="text-xs font-medium group-hover:text-green-400 transition-colors">WhatsApp</span>
+                    </a>
                   </div>
                   <form onSubmit={handleSubmit} className="space-y-3">
-                    <Input placeholder="Your email address" required className="bg-white/5 border-white/10" />
+                    <Input 
+                      type="email"
+                      placeholder="Your email address" 
+                      required 
+                      value={emailData.email}
+                      onChange={(e) => setEmailData(prev => ({ ...prev, email: e.target.value }))}
+                      disabled={isSending}
+                      className="bg-white/5 border-white/10 focus-visible:ring-cyan-500/50" 
+                    />
                     <textarea 
                       placeholder="How can we help?" 
                       required
-                      className="w-full rounded-xl bg-white/5 border border-white/10 p-3 text-sm text-foreground focus:border-cyan-500/50 focus:outline-none focus:ring-1 focus:ring-cyan-500/50 min-h-[100px]"
+                      value={emailData.message}
+                      onChange={(e) => setEmailData(prev => ({ ...prev, message: e.target.value }))}
+                      disabled={isSending}
+                      className="w-full rounded-xl bg-white/5 border border-white/10 p-3 text-sm text-foreground focus:border-cyan-500/50 focus:outline-none focus:ring-1 focus:ring-cyan-500/50 min-h-[100px] disabled:opacity-50"
                     />
-                    <Button type="submit" className="w-full bg-cyan-600 hover:bg-cyan-500 text-white">
-                      <Send className="mr-2 h-4 w-4" /> Send Message
+                    <Button 
+                      type="submit" 
+                      disabled={isSending}
+                      className="w-full bg-cyan-600 hover:bg-cyan-500 text-white relative overflow-hidden group transition-all"
+                    >
+                      <span className={`flex items-center justify-center transition-all ${isSending ? "opacity-0" : "opacity-100"}`}>
+                        <Send className="mr-2 h-4 w-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /> 
+                        Send Message
+                      </span>
+                      {isSending && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="h-5 w-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+                        </div>
+                      )}
                     </Button>
                   </form>
                 </motion.div>
