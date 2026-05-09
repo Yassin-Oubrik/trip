@@ -38,12 +38,13 @@ const navClassName = ({ isActive }) =>
 function AppSidebar({ collapsed, setCollapsed }) {
   const session = getSession();
   const navigate = useNavigate();
-  const { theme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
+  const currentTheme = resolvedTheme || theme;
   const logoSrc =
-    theme === "dark"
-      ? BRAND.logos.dark
-      : theme === "light"
-        ? BRAND.logos.light
+    currentTheme === "dark"
+      ? BRAND.logos.darkMode
+      : currentTheme === "light"
+        ? BRAND.logos.lightMode
         : BRAND.logos.fallback;
 
   const avatarSrc = session?.profileImage || null;

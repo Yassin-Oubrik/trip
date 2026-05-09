@@ -4,8 +4,8 @@ export const BRAND = {
   description:
     "A cinematic Morocco tourism platform with reliable AI trip generation, interactive exploration, and cultural learning.",
   logos: {
-    light: "/amudux-logo-light.svg",
-    dark: "/amudux-logo-dark.svg",
+    lightMode: "/logo-dark.png",
+    darkMode: "/logo-light.png",
     fallback: "/logo.svg",
   },
 };

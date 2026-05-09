@@ -23,6 +23,8 @@ import Favorites from "./favorites/index.jsx";
 import Settings from "./settings/index.jsx";
 import { LanguageProvider } from "./components/providers/language-provider.jsx";
 import CustomCursor from "./components/custom/CustomCursor.jsx";
+import GlobalSupportModal from "./components/custom/GlobalSupportModal.jsx";
+import FloatingSupportButton from "./components/custom/FloatingSupportButton.jsx";
 
 function RootLayout() {
   return (
@@ -32,6 +34,8 @@ function RootLayout() {
       <Outlet />
       <Toaster />
       <FloatingAiAssistant />
+      <FloatingSupportButton />
+      <GlobalSupportModal />
     </>
   );
 }

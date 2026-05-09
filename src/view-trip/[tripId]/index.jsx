@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { toast } from "sonner";
 import InfoSection from "../components/InfoSection";
 import Hotels from "../components/Hotels";
+import WeatherTimeline from "../components/WeatherTimeline";
 import PlacesToVisit from "../components/PlacesToVisit";
 import Footer from "../components/Footer";
 import {
@@ -174,6 +175,8 @@ function Viewtrip() {
 
       {/* Recommended Hotels */}
       <Hotels trip={trip} />
+
+      <WeatherTimeline trip={trip} />
 
       <TripInsights trip={trip} />
 

@@ -10,6 +10,7 @@ import {
   User,
   UserCircle,
   X,
+  LifeBuoy
 } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
@@ -23,7 +24,7 @@ import { useLanguage } from "../providers/language-provider";
 function Header() {
   const session = getSession();
   const navigate = useNavigate();
-  const { theme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
   const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -41,17 +42,15 @@ function Header() {
   }, []);
 
   const navClassName = ({ isActive }) =>
-    `relative rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${
-      isActive
-        ? "bg-white/10 text-foreground shadow-lg shadow-cyan-500/5 ring-1 ring-white/10"
-        : "text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
+    `relative rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${isActive
+      ? "bg-white/10 text-foreground shadow-lg shadow-cyan-500/5 ring-1 ring-white/10"
+      : "text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
     }`;
 
   const mobileNavClassName = ({ isActive }) =>
-    `block w-full rounded-2xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
-      isActive
-        ? "bg-white/10 text-foreground ring-1 ring-white/10"
-        : "text-muted-foreground hover:bg-white/[0.06]"
+    `block w-full rounded-2xl px-4 py-3 text-sm font-medium transition-all duration-200 ${isActive
+      ? "bg-white/10 text-foreground ring-1 ring-white/10"
+      : "text-muted-foreground hover:bg-white/[0.06]"
     }`;
 
   const navItems = [
@@ -63,33 +62,34 @@ function Header() {
     { to: "/learn-tifinagh", label: t("nav.tifinagh") },
   ];
 
-  const logoSrc = theme === "dark" ? "/logo-dark.png" : "/logo-light.png";
+  const currentTheme = resolvedTheme || theme;
+  const logoSrc = currentTheme === "dark" ? "/logo-light.png" : "/logo-dark.png";
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-background/60 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 group">
+        <Link to="/" className="flex items-center gap-3.5 group">
           <motion.div
-            whileHover={{ scale: 1.05, rotate: 2 }}
-            whileTap={{ scale: 0.95 }}
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] transition-all duration-300 group-hover:border-cyan-400/30 group-hover:bg-white/[0.08] group-hover:shadow-lg group-hover:shadow-cyan-500/10 overflow-hidden"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-muted/30 border border-border/50 dark:bg-white/[0.04] dark:border-white/[0.08] shadow-sm transition-all duration-500 group-hover:border-cyan-500/30 group-hover:bg-cyan-500/5 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.15)] overflow-hidden"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <img
               src={logoSrc}
               alt="AMUDUX"
-              className="h-6 w-6 object-contain relative z-10 transition-transform duration-300 group-hover:scale-110"
+              className="h-18 w-auto object-contain relative z-10 transition-transform duration-500 group-hover:scale-105"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
             />
           </motion.div>
           <div className="hidden sm:flex flex-col justify-center">
-            <p className="text-[15px] font-bold tracking-wide leading-none text-foreground group-hover:text-cyan-400 transition-colors">
+            <p className="text-[16px] font-bold tracking-wide leading-none text-foreground transition-colors duration-300 group-hover:text-cyan-600 dark:group-hover:text-cyan-400">
               AMUDUX
             </p>
-            <p className="text-[10px] font-medium text-muted-foreground leading-tight mt-1 tracking-wider uppercase">
+            <p className="text-[10px] font-medium text-muted-foreground/80 leading-tight mt-1 tracking-[0.2em] uppercase">
               Morocco AI Tourism
             </p>
           </div>
@@ -147,9 +147,8 @@ function Header() {
               </span>
               {session && (
                 <ChevronDown
-                  className={`h-3 w-3 text-muted-foreground transition-transform duration-200 ${
-                    profileOpen ? "rotate-180" : ""
-                  }`}
+                  className={`h-3 w-3 text-muted-foreground transition-transform duration-200 ${profileOpen ? "rotate-180" : ""
+                    }`}
                 />
               )}
             </button>
@@ -190,6 +189,16 @@ function Header() {
                   >
                     <Settings className="h-3.5 w-3.5 text-muted-foreground" />
                     {t("nav.settings")}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setProfileOpen(false);
+                      window.dispatchEvent(new CustomEvent("amudux:support:open"));
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs transition-colors hover:bg-white/[0.06]"
+                  >
+                    <LifeBuoy className="h-3.5 w-3.5 text-muted-foreground" />
+                    Contact Support
                   </button>
                   <div className="border-t border-white/[0.06] mt-1 pt-1">
                     <button
