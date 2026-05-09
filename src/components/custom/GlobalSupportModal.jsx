@@ -48,7 +48,7 @@ export default function GlobalSupportModal() {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed left-1/2 top-1/2 z-50 w-[90%] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl border border-white/10 bg-background/90 p-0 shadow-2xl backdrop-blur-2xl"
+            className="fixed left-1/2 top-[35%] z-50 w-[90%] max-w-lg -translate-x-1/2 -translate-y-1/3 overflow-hidden rounded-3xl border border-white/10 bg-background/90 p-0 shadow-2xl backdrop-blur-2xl max-h-[80vh] flex flex-col"
           >
             {/* Header */}
             <div className="relative border-b border-white/10 bg-white/[0.02] p-6">
@@ -65,7 +65,7 @@ export default function GlobalSupportModal() {
             </div>
 
             {/* Content */}
-            <div className="p-6">
+            <div className="p-6 overflow-y-auto flex-1 hide-scrollbar">
               <div className="flex gap-2 mb-6">
                 <button
                   onClick={() => setActiveTab("contact")}
