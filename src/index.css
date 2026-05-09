@@ -435,8 +435,11 @@
 
 /* ─── Custom Cursor System ──────────────────────────── */
 @media (pointer: fine) {
-  body, button, a, input, select, textarea, .glass-panel, .selection-card {
+  body, button, a, .glass-panel, .selection-card {
     cursor: none !important;
+  }
+  input, select, textarea {
+    cursor: text !important;
   }
 }
 

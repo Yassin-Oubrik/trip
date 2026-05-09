@@ -46,7 +46,7 @@ export default function CustomCursor() {
   return (
     <div
       id="premium-cursor"
-      className="fixed top-0 left-0 pointer-events-none z-[9999]"
+      className="fixed top-0 left-0 pointer-events-none z-[999999]"
       style={{
         width: "24px",
         height: "24px",

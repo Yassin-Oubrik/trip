@@ -104,3 +104,57 @@ export const generateTripData = async ({
   console.info("[AI] All retries exhausted — using premium fallback data.");
   return buildMockTripData(safeLocation, safeDays, safeTraveler, safeBudget);
 };
+
+/**
+ * Chat with the AMUDUX AI Assistant
+ * Maintains history and supports multilingual contextual discussions.
+ */
+export const chatWithAssistant = async (prompt, history = []) => {
+  if (!apiKey) return null;
+
+  try {
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+    const systemInstruction = `You are the AMUDUX Premium Travel Concierge.
+You specialize in Morocco travel (Marrakech, Fes, Sahara, etc.).
+Your goal is to provide personalized, high-end travel guidance.
+Language rules:
+- Automatically detect the user's language (English, French, Arabic, or Moroccan Darija).
+- Respond in the SAME language the user speaks.
+- Keep responses concise, conversational, and natural. Don't sound like a generic AI.
+- Ask intelligent follow-up questions to understand their travel style better.
+- Suggest "adding to planner" if they seem interested in a place.`;
+
+    const formattedHistory = history.map(msg => ({
+      role: msg.role === "assistant" ? "model" : "user",
+      parts: [{ text: msg.text || "" }]
+    }));
+
+    const chatSession = model.startChat({
+      history: [
+        { role: "user", parts: [{ text: systemInstruction }] },
+        { role: "model", parts: [{ text: "Understood. I will act as the AMUDUX Premium Travel Concierge according to these instructions." }]},
+        ...formattedHistory
+      ],
+      generationConfig: {
+        maxOutputTokens: 300,
+        temperature: 0.7,
+      }
+    });
+
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Request timed out")), TIMEOUT_MS)
+    );
+
+    const result = await Promise.race([
+      chatSession.sendMessage(prompt),
+      timeoutPromise,
+    ]);
+
+    return result.response.text();
+  } catch (error) {
+    console.error("[AI Chat] Error:", error);
+    return null;
+  }
+};
