@@ -2,12 +2,13 @@ import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Sparkles, Star } from "lucide-react";
 import { Button } from "../ui/button";
 import { Link } from "react-router-dom";
+import SmartImage from "./SmartImage";
 
 const DESTINATIONS = [
-  { name: "Marrakech", tag: "Imperial City", color: "from-orange-500/20 to-rose-500/10" },
-  { name: "Chefchaouen", tag: "Blue Pearl", color: "from-blue-500/20 to-cyan-500/10" },
-  { name: "Merzouga", tag: "Sahara Gateway", color: "from-amber-500/20 to-yellow-500/10" },
-  { name: "Essaouira", tag: "Atlantic Coast", color: "from-teal-500/20 to-emerald-500/10" },
+  { name: "Marrakech", tag: "Imperial City", color: "from-orange-500/15 to-rose-500/8" },
+  { name: "Chefchaouen", tag: "Blue Pearl", color: "from-blue-500/15 to-cyan-500/8" },
+  { name: "Merzouga", tag: "Sahara Gateway", color: "from-amber-500/15 to-yellow-500/8" },
+  { name: "Essaouira", tag: "Atlantic Coast", color: "from-teal-500/15 to-emerald-500/8" },
 ];
 
 const container = {
@@ -22,7 +23,7 @@ const item = {
 function Hero() {
   return (
     <section className="mx-auto mt-6 max-w-7xl px-4 md:mt-10 md:px-8">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12 items-center">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14 items-center">
 
         {/* Left — Text */}
         <motion.div
@@ -32,7 +33,7 @@ function Hero() {
           className="space-y-6"
         >
           <motion.div variants={item}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-500/5 px-4 py-1.5 text-xs font-medium text-cyan-400/80 backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
               Cinematic Morocco AI Tourism Platform
             </span>
@@ -62,7 +63,7 @@ function Hero() {
             <Link to="/create-trip">
               <Button
                 size="lg"
-                className="group rounded-full h-12 px-6 font-semibold gap-2 bg-gradient-to-r from-cyan-500 to-purple-500 border-0 text-white shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all duration-300 hover:scale-[1.02]"
+                className="group rounded-full h-12 px-6 font-semibold gap-2 bg-gradient-to-r from-cyan-500 to-purple-500 border-0 text-white shadow-xl shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-all duration-300 hover:scale-[1.03]"
               >
                 <Sparkles className="h-4 w-4" />
                 Launch AI Planner
@@ -73,7 +74,7 @@ function Hero() {
               <Button
                 size="lg"
                 variant="outline"
-                className="rounded-full h-12 px-6 font-semibold border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.08] transition-all duration-300"
+                className="rounded-full h-12 px-6 font-semibold border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/[0.2] transition-all duration-300"
               >
                 <MapPin className="mr-2 h-4 w-4" />
                 Explore Morocco
@@ -109,30 +110,29 @@ function Hero() {
 
         {/* Right — Hero visual */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          initial={{ opacity: 0, scale: 0.94, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
           className="relative"
         >
-          {/* Main image card */}
-          <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.03] shadow-2xl">
-            <div className="absolute inset-0 cinematic-gradient opacity-60" />
-            <img
+          {/* Main hero image card */}
+          <div className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.03] shadow-2xl shadow-black/20">
+            <div className="absolute inset-0 cinematic-gradient opacity-60 z-10" />
+            <SmartImage
               src="/landing.png"
+              text="Marrakech"
               alt="Morocco cinematic view"
-              className="relative h-[380px] w-full object-cover md:h-[440px]"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
-            {/* Overlay gradient */}
-            <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+              className="h-[380px] md:h-[440px]"
+              zoom
+            >
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent z-10" />
+            </SmartImage>
 
             {/* Floating badge */}
             <motion.div
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl border border-white/[0.1] bg-background/70 p-3 backdrop-blur-xl"
+              className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between rounded-2xl border border-white/[0.12] bg-background/75 p-3 backdrop-blur-xl shadow-lg"
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20">
@@ -150,7 +150,7 @@ function Hero() {
             </motion.div>
           </div>
 
-          {/* Destination chips */}
+          {/* Destination chips with SmartImage */}
           <div className="mt-4 grid grid-cols-2 gap-3">
             {DESTINATIONS.map((dest, i) => (
               <motion.div
@@ -158,16 +158,23 @@ function Hero() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 + i * 0.08, duration: 0.4 }}
-                whileHover={{ y: -2, scale: 1.01 }}
+                whileHover={{ y: -3, scale: 1.02 }}
+                className="group"
               >
                 <Link to="/create-trip">
-                  <div className={`glass-panel group flex items-center gap-3 p-3 cursor-pointer transition-all duration-300 hover:border-white/[0.15] bg-gradient-to-br ${dest.color}`}>
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.06]">
-                      <MapPin className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold leading-tight">{dest.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{dest.tag}</p>
+                  <div className={`glass-panel overflow-hidden cursor-pointer transition-all duration-300 hover:border-white/[0.18] bg-gradient-to-br ${dest.color}`}>
+                    <SmartImage
+                      src={null}
+                      text={dest.name}
+                      alt={dest.name}
+                      className="h-16 w-full"
+                      zoom
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-r from-background/80 to-transparent" />
+                    </SmartImage>
+                    <div className="p-2.5 -mt-1">
+                      <p className="text-xs font-bold leading-tight">{dest.name}</p>
+                      <p className="text-[9px] text-muted-foreground">{dest.tag}</p>
                     </div>
                   </div>
                 </Link>
@@ -196,8 +203,8 @@ function Hero() {
           <motion.div
             key={feat.title}
             variants={item}
-            whileHover={{ y: -4 }}
-            className="glass-panel p-4 transition-all duration-300 hover:border-white/[0.12]"
+            whileHover={{ y: -5, scale: 1.01 }}
+            className="glass-panel p-4 transition-all duration-300 hover:border-white/[0.14] dark:hover:shadow-lg dark:hover:shadow-cyan-500/5"
           >
             <div className="text-xl mb-3">{feat.emoji}</div>
             <p className="text-sm font-semibold leading-snug">{feat.title}</p>

@@ -1,13 +1,12 @@
 import { motion } from "framer-motion";
-import { getMoroccoImageByText } from "@/service/moroccoData";
 import { CalendarDays, MapPin, Sparkles, Users, Wallet } from "lucide-react";
+import SmartImage from "@/components/custom/SmartImage";
 
 function InfoSection({ trip }) {
   if (!trip) return null;
 
   const selection = trip?.userSelection || {};
   const destination = trip?.userSelection?.location || trip?.destination || "";
-  const photoUrl = getMoroccoImageByText(destination);
 
   const badges = [
     { icon: CalendarDays, label: `${selection?.noOfDays || "–"} Days` },
@@ -21,38 +20,44 @@ function InfoSection({ trip }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Hero image */}
-      <div className="relative overflow-hidden rounded-3xl">
-        <img
-          src={photoUrl}
+      {/* Hero image — SmartImage handles shimmer + fallback */}
+      <div className="relative overflow-hidden rounded-3xl group">
+        <SmartImage
+          src={null}
+          text={destination}
           alt={destination}
-          className="h-[280px] w-full object-cover md:h-[360px]"
-          onError={(e) => { e.currentTarget.style.opacity = "0.3"; }}
-        />
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+          className="h-[280px] md:h-[380px]"
+          zoom
+        >
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent pointer-events-none" />
+          {/* Cinematic side vignette */}
+          <div className="absolute inset-0 bg-gradient-to-r from-background/30 via-transparent to-background/10 pointer-events-none" />
 
-        {/* Bottom info overlay */}
-        <div className="absolute bottom-0 left-0 right-0 p-5">
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
-            <span className="text-[11px] text-cyan-300 font-medium uppercase tracking-wider">
-              AI Curated Journey
-            </span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{destination}</h1>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {badges.map(({ icon: Icon, label }) => (
-              <span
-                key={label}
-                className="flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.08] px-3 py-1 text-xs backdrop-blur-sm"
-              >
-                <Icon className="h-3 w-3 opacity-70" />
-                {label}
+          {/* Bottom info overlay */}
+          <div className="absolute bottom-0 left-0 right-0 p-5 z-10">
+            <div className="flex items-center gap-2 mb-2">
+              <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
+              <span className="text-[11px] text-cyan-300 font-semibold uppercase tracking-widest">
+                AI Curated Journey
               </span>
-            ))}
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl drop-shadow-lg">
+              {destination}
+            </h1>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {badges.map(({ icon: Icon, label }) => (
+                <span
+                  key={label}
+                  className="flex items-center gap-1.5 rounded-full border border-white/[0.15] bg-white/[0.1] px-3 py-1 text-xs backdrop-blur-md shadow-sm"
+                >
+                  <Icon className="h-3 w-3 opacity-80" />
+                  {label}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        </SmartImage>
       </div>
 
       {/* Mock data notice */}

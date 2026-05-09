@@ -30,6 +30,11 @@ export const MOROCCO_CITIES = [
   "Bin El Ouidane",
 ];
 
+/**
+ * Each city has a PRIMARY Unsplash URL and a SECONDARY fallback.
+ * getMoroccoImageByText() always returns the primary. 
+ * Use getImageWithFallbacks() to get the full chain for progressive loading.
+ */
 export const CITY_IMAGE_MAP = {
   Marrakech:
     "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80",
@@ -54,6 +59,91 @@ export const CITY_IMAGE_MAP = {
     "https://images.unsplash.com/photo-1649872493865-8e925ebca9e5?auto=format&fit=crop&w=1400&q=80",
   Dakhla:
     "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1400&q=80",
+  Tetouan:
+    "https://images.unsplash.com/photo-1548018560-c7c6412d1aa1?auto=format&fit=crop&w=1400&q=80",
+  "Al Hoceima":
+    "https://images.unsplash.com/photo-1490077476659-095159692ab5?auto=format&fit=crop&w=1400&q=80",
+  Zagora:
+    "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1400&q=80",
+  Meknes:
+    "https://images.unsplash.com/photo-1631545806603-066f6a1940c0?auto=format&fit=crop&w=1400&q=80",
+  Asilah:
+    "https://images.unsplash.com/photo-1548018560-c7c6412d1aa1?auto=format&fit=crop&w=1400&q=80",
+  Akchour:
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
+  "Atlas Mountains":
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
+  "Paradise Valley":
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
+  Legzira:
+    "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1400&q=80",
+  "Ouzoud Falls":
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
+  Volubilis:
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80",
+  "Ait Ben Haddou":
+    "https://images.unsplash.com/photo-1709291535925-572d879ca759?auto=format&fit=crop&w=1400&q=80",
+  Saidia:
+    "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1400&q=80",
+  "El Jadida":
+    "https://images.unsplash.com/photo-1567601380901-7db4f9f23be7?auto=format&fit=crop&w=1400&q=80",
+  Tarfaya:
+    "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1400&q=80",
+  Tafraoute:
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
+  "Bin El Ouidane":
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
+};
+
+/* Secondary fallback per city — different photographer/source */
+const CITY_IMAGE_FALLBACK = {
+  Marrakech:
+    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1400&q=80",
+  Fes: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=1400&q=80",
+  Chefchaouen:
+    "https://images.unsplash.com/photo-1538427573855-4714a2e4802d?auto=format&fit=crop&w=1400&q=80",
+  Merzouga:
+    "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=1400&q=80",
+  Essaouira:
+    "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1400&q=80",
+  Casablanca:
+    "https://images.unsplash.com/photo-1577948000111-9c970dfe3743?auto=format&fit=crop&w=1400&q=80",
+  Ouarzazate:
+    "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1400&q=80",
+};
+
+/* Absolute last-resort gradient placeholders — never broken */
+const GRADIENT_FALLBACKS = [
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='900'%3E%3CdefinS%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230d1117'/%3E%3Cstop offset='50%25' stop-color='%230f3460'/%3E%3Cstop offset='100%25' stop-color='%2316213e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23g)' width='1400' height='900'/%3E%3C/svg%3E",
+];
+
+export const DEFAULT_MOROCCO_IMAGE =
+  "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80";
+
+export const getMoroccoImageByText = (text) => {
+  const lowerText = (text || "").toLowerCase();
+  const city = MOROCCO_CITIES.find((item) =>
+    lowerText.includes(item.toLowerCase())
+  );
+  return city ? CITY_IMAGE_MAP[city] ?? DEFAULT_MOROCCO_IMAGE : DEFAULT_MOROCCO_IMAGE;
+};
+
+/**
+ * Returns ordered array of image URLs to try (primary → secondary → final fallback).
+ * Used by <SmartImage /> to progressively try sources.
+ */
+export const getImageFallbackChain = (text) => {
+  const lowerText = (text || "").toLowerCase();
+  const city = MOROCCO_CITIES.find((item) =>
+    lowerText.includes(item.toLowerCase())
+  );
+  const primary = city ? CITY_IMAGE_MAP[city] : null;
+  const secondary = city ? CITY_IMAGE_FALLBACK[city] : null;
+  return [
+    primary,
+    secondary,
+    DEFAULT_MOROCCO_IMAGE,
+  ].filter(Boolean);
 };
 
 export const MOROCCO_DESTINATIONS = [
@@ -87,16 +177,6 @@ export const MOROCCO_DESTINATIONS = [
   { name: "Tafraoute", lat: 29.7219, lng: -8.9747, type: "Mountain" },
   { name: "Bin El Ouidane", lat: 32.1014, lng: -6.4564, type: "Lake" },
 ];
-
-export const DEFAULT_MOROCCO_IMAGE = "/placeholder.jpg";
-
-export const getMoroccoImageByText = (text) => {
-  const lowerText = (text || "").toLowerCase();
-  const city = MOROCCO_CITIES.find((item) =>
-    lowerText.includes(item.toLowerCase())
-  );
-  return city ? CITY_IMAGE_MAP[city] : DEFAULT_MOROCCO_IMAGE;
-};
 
 export const buildMockTripData = (location, noOfDays, traveler, budget) => {
   const city = MOROCCO_CITIES.find(
