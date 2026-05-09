@@ -432,3 +432,53 @@
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+/* ─── Leaflet premium overrides ──────────────────────── */
+.leaflet-container {
+  font-family: "Outfit", "Poppins", sans-serif;
+  background: #0a0c14;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  background: rgba(12,14,22,0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(6,182,212,0.1) !important;
+  color: #e8eaf0 !important;
+  padding: 0 !important;
+}
+.leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 140px;
+}
+.leaflet-popup-tip-container { display: none !important; }
+.leaflet-popup-close-button {
+  color: rgba(255,255,255,0.5) !important;
+  font-size: 16px !important;
+  top: 6px !important;
+  right: 8px !important;
+}
+.leaflet-popup-close-button:hover { color: white !important; }
+.leaflet-control-zoom {
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3) !important;
+}
+.leaflet-control-zoom a {
+  background: rgba(12,14,22,0.9) !important;
+  color: rgba(255,255,255,0.8) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  font-size: 16px !important;
+}
+.leaflet-control-zoom a:hover {
+  background: rgba(6,182,212,0.15) !important;
+  color: #06b6d4 !important;
+}
+.leaflet-attribution-flag { display: none !important; }
+
+/* ─── Map page full-height layout ────────────────────── */
+/* The explore-map page uses calc(100vh - 4rem) for its own height — no root override needed */
