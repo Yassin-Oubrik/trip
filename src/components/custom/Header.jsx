@@ -18,11 +18,13 @@ import { getSession, logoutSession } from "@/service/sessionStorage";
 import { useRef, useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "next-themes";
+import { useLanguage } from "../providers/language-provider";
 
 function Header() {
   const session = getSession();
   const navigate = useNavigate();
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
@@ -53,38 +55,41 @@ function Header() {
     }`;
 
   const navItems = [
-    { to: "/", label: "Home" },
-    { to: "/create-trip", label: "Planner" },
-    { to: "/my-trips", label: "My Trips" },
-    { to: "/explore-map", label: "Map" },
-    { to: "/dashboard", label: "Dashboard" },
-    { to: "/learn-tifinagh", label: "Tifinagh" },
+    { to: "/", label: t("nav.home") },
+    { to: "/create-trip", label: t("nav.planner") },
+    { to: "/my-trips", label: t("nav.mytrips") },
+    { to: "/explore-map", label: t("nav.map") },
+    { to: "/dashboard", label: t("nav.dashboard") },
+    { to: "/learn-tifinagh", label: t("nav.tifinagh") },
   ];
 
-  const logoSrc = theme === "dark" ? "/assets/logo-dark.png" : "/assets/logo-light.png";
+  const logoSrc = theme === "dark" ? "/logo-dark.png" : "/logo-light.png";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-background/60 backdrop-blur-2xl backdrop-saturate-150">
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-background/60 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.06] border border-white/[0.08] transition-all duration-300 group-hover:border-white/[0.15] group-hover:shadow-lg group-hover:shadow-cyan-500/10">
+        <Link to="/" className="flex items-center gap-3 group">
+          <motion.div
+            whileHover={{ scale: 1.05, rotate: 2 }}
+            whileTap={{ scale: 0.95 }}
+            className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] transition-all duration-300 group-hover:border-cyan-400/30 group-hover:bg-white/[0.08] group-hover:shadow-lg group-hover:shadow-cyan-500/10 overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
             <img
               src={logoSrc}
               alt="AMUDUX"
-              className="h-5 w-5 object-contain"
+              className="h-6 w-6 object-contain relative z-10 transition-transform duration-300 group-hover:scale-110"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
-                e.currentTarget.parentElement.innerHTML =
-                  '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
               }}
             />
-          </div>
-          <div className="hidden sm:block">
-            <p className="text-sm font-semibold tracking-wide leading-tight">
+          </motion.div>
+          <div className="hidden sm:flex flex-col justify-center">
+            <p className="text-[15px] font-bold tracking-wide leading-none text-foreground group-hover:text-cyan-400 transition-colors">
               AMUDUX
             </p>
-            <p className="text-[10px] text-muted-foreground leading-tight">
+            <p className="text-[10px] font-medium text-muted-foreground leading-tight mt-1 tracking-wider uppercase">
               Morocco AI Tourism
             </p>
           </div>
@@ -111,7 +116,7 @@ function Header() {
           <Link to="/create-trip" className="hidden sm:block">
             <Button className="rounded-full h-9 px-4 text-xs font-semibold gap-1.5 bg-gradient-to-r from-cyan-500/90 to-purple-500/90 hover:from-cyan-500 hover:to-purple-500 border-0 text-white shadow-lg shadow-cyan-500/20 transition-all duration-300 hover:shadow-cyan-500/30 hover:scale-[1.02]">
               <PlaneTakeoff className="h-3.5 w-3.5" />
-              New Trip
+              {t("nav.newtrip")}
             </Button>
           </Link>
 
@@ -138,7 +143,7 @@ function Header() {
                 <UserCircle className="h-4 w-4 text-muted-foreground" />
               )}
               <span className="max-w-[80px] truncate text-xs font-medium">
-                {session ? session.name || "Profile" : "Sign in"}
+                {session ? session.name || t("nav.profile") : t("nav.signin")}
               </span>
               {session && (
                 <ChevronDown
@@ -174,7 +179,7 @@ function Header() {
                     className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs transition-colors hover:bg-white/[0.06]"
                   >
                     <User className="h-3.5 w-3.5 text-muted-foreground" />
-                    Profile
+                    {t("nav.profile")}
                   </button>
                   <button
                     onClick={() => {
@@ -184,7 +189,7 @@ function Header() {
                     className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs transition-colors hover:bg-white/[0.06]"
                   >
                     <Settings className="h-3.5 w-3.5 text-muted-foreground" />
-                    Settings
+                    {t("nav.settings")}
                   </button>
                   <div className="border-t border-white/[0.06] mt-1 pt-1">
                     <button
@@ -196,7 +201,7 @@ function Header() {
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-red-400 transition-colors hover:bg-red-500/10"
                     >
                       <LogOut className="h-3.5 w-3.5" />
-                      Sign out
+                      {t("nav.signout")}
                     </button>
                   </div>
                 </motion.div>
@@ -248,7 +253,7 @@ function Header() {
                 to={session ? "/profile" : "/auth/login"}
                 onClick={() => setMobileOpen(false)}
               >
-                {session ? "Profile" : "Sign in"}
+                {session ? t("nav.profile") : t("nav.signin")}
               </NavLink>
             </nav>
           </motion.div>

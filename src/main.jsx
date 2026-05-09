@@ -21,6 +21,7 @@ import GlobalErrorBoundary from "./components/custom/GlobalErrorBoundary.jsx";
 import LearnTifinagh from "./tifinagh/index.jsx";
 import Favorites from "./favorites/index.jsx";
 import Settings from "./settings/index.jsx";
+import { LanguageProvider } from "./components/providers/language-provider.jsx";
 
 function RootLayout() {
   return (
@@ -67,9 +68,11 @@ const router = createBrowserRouter([
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <GlobalErrorBoundary>
-      <ThemeProvider>
-        <RouterProvider router={router} />
-      </ThemeProvider>
+      <LanguageProvider>
+        <ThemeProvider>
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </LanguageProvider>
     </GlobalErrorBoundary>
   </React.StrictMode>
 );

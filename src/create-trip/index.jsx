@@ -59,10 +59,10 @@ function AiLoadingOverlay({ step, progress }) {
       <AnimatePresence mode="wait">
         <motion.div
           key={previewCity}
-          initial={{ opacity: 0, scale: 1.08 }}
-          animate={{ opacity: 0.18, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
+          initial={{ opacity: 0, scale: 1.1, filter: "blur(12px)" }}
+          animate={{ opacity: 0.25, scale: 1, filter: "blur(0px)" }}
+          exit={{ opacity: 0, filter: "blur(8px)" }}
+          transition={{ duration: 1.4, ease: "easeOut" }}
           className="absolute inset-0"
         >
           <img
@@ -71,64 +71,64 @@ function AiLoadingOverlay({ step, progress }) {
             className="h-full w-full object-cover"
             onError={e => { e.currentTarget.style.opacity = "0"; }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/60 to-black/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background/95" />
         </motion.div>
       </AnimatePresence>
 
       {/* Ambient glow orbs */}
-      <div className="pointer-events-none absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-cyan-500/10 blur-[80px]" />
-      <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-96 w-96 rounded-full bg-purple-500/10 blur-[80px]" />
+      <div className="pointer-events-none absolute top-1/4 left-1/4 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[100px]" />
+      <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-[500px] w-[500px] rounded-full bg-purple-500/10 blur-[100px]" />
 
       {/* Main card */}
       <motion.div
-        initial={{ scale: 0.88, opacity: 0, y: 20 }}
+        initial={{ scale: 0.9, opacity: 0, y: 30 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.92, opacity: 0 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="relative z-10 w-full max-w-[440px] mx-4 overflow-hidden rounded-3xl"
+        exit={{ scale: 0.95, opacity: 0 }}
+        transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+        className="relative z-10 w-full max-w-[480px] mx-4 overflow-hidden rounded-3xl"
         style={{
-          background: "rgba(12,14,22,0.85)",
+          background: "rgba(10,12,20,0.85)",
           border: "1px solid rgba(255,255,255,0.08)",
-          boxShadow: "0 0 0 1px rgba(6,182,212,0.08), 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(6,182,212,0.06)",
-          backdropFilter: "blur(32px)",
+          boxShadow: "0 0 0 1px rgba(6,182,212,0.1), 0 40px 80px rgba(0,0,0,0.8), 0 0 80px rgba(6,182,212,0.08)",
+          backdropFilter: "blur(40px) saturate(1.5)",
         }}
       >
         {/* Top gradient bar */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/80 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
 
         {/* Inner glow */}
-        <div className="absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-64 rounded-full bg-cyan-500/8 blur-3xl pointer-events-none" />
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-64 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
 
-        <div className="relative p-8">
+        <div className="relative p-8 md:p-10">
           {/* Icon cluster */}
-          <div className="mx-auto mb-6 relative w-16 h-16">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/[0.08] bg-gradient-to-br from-cyan-500/20 to-purple-500/20 shadow-lg shadow-cyan-500/10">
+          <div className="mx-auto mb-8 relative w-20 h-20">
+            <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/[0.1] bg-gradient-to-br from-cyan-500/20 to-purple-500/20 shadow-xl shadow-cyan-500/20">
               <motion.div
-                animate={{ rotate: [0, 10, -10, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                animate={{ rotate: [0, 8, -8, 0], scale: [1, 1.05, 1] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
               >
-                <Sparkles className="h-7 w-7 text-cyan-400" />
+                <Sparkles className="h-8 w-8 text-cyan-400" />
               </motion.div>
             </div>
             {/* Orbiting dots */}
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
               className="absolute inset-0"
             >
-              <div className="absolute -top-1 left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-cyan-400 shadow-lg shadow-cyan-400/60" />
+              <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.8)]" />
             </motion.div>
             <motion.div
               animate={{ rotate: -360 }}
-              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
               className="absolute inset-0"
             >
-              <div className="absolute top-1/2 -right-1 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-purple-400 shadow-lg shadow-purple-400/60" />
+              <div className="absolute top-1/2 -right-1.5 -translate-y-1/2 h-2 w-2 rounded-full bg-purple-400 shadow-[0_0_12px_rgba(192,132,252,0.8)]" />
             </motion.div>
           </div>
 
-          <h2 className="text-center text-xl font-bold tracking-tight">
-            Morocco AI is crafting
+          <h2 className="text-center text-2xl font-bold tracking-tight text-white">
+            Morocco AI Engine
           </h2>
           <AnimatePresence mode="wait">
             <motion.p
@@ -136,9 +136,9 @@ function AiLoadingOverlay({ step, progress }) {
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="mt-1 text-center text-sm text-cyan-400/80 font-medium"
+              className="mt-1.5 text-center text-sm text-cyan-400 font-medium"
             >
-              {previewCity} itinerary preview…
+              Analyzing {previewCity} topography…
             </motion.p>
           </AnimatePresence>
 
