@@ -6,9 +6,14 @@ import { Button } from "@/components/ui/button";
 import SmartImage from "@/components/custom/SmartImage";
 import { toast } from "sonner";
 import { removeFavorite } from "@/services/favoritesStorage";
+import { getMoroccoImageByText } from "@/services/moroccoData";
 
 function FavoriteCard({ favorite }) {
   if (!favorite) return null;
+
+  // Resolve contextual image: prefer stored image, then context-aware fallback
+  const contextStr = `${favorite.type || ""} ${favorite.title || ""} ${favorite.description || ""}`;
+  const resolvedImage = favorite.image || getMoroccoImageByText(favorite.location || "", contextStr);
 
   const handleShare = () => {
     navigator.clipboard.writeText(`${window.location.origin}/view-trip/${favorite.id}`);
@@ -38,14 +43,14 @@ function FavoriteCard({ favorite }) {
         {favorite.type === "trip" ? (
           <Link to={`/view-trip/${favorite.id}`}>
             <SmartImage
-              src={favorite.image}
+              src={resolvedImage}
               alt={favorite.title}
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           </Link>
         ) : (
           <SmartImage
-            src={favorite.image}
+            src={resolvedImage}
             alt={favorite.title}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           />

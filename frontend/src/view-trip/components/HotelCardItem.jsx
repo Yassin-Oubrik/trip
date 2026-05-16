@@ -6,11 +6,15 @@ import { ExternalLink, MapPin, Star, DollarSign } from "lucide-react";
 import SmartImage from "@/components/custom/SmartImage";
 import FavoriteButton from "@/components/custom/FavoriteButton";
 import { generateStableFavoriteId } from "@/services/favoritesStorage";
+import { getImageFallbackChain } from "@/services/moroccoData";
 
 function HotelCardItem({ hotel, index = 0 }) {
   if (!hotel) return null;
 
-  const primarySrc = hotel?.image_url || null;
+  // Contextual image chain: try hotel-specific imagery first, then city imagery
+  const contextStr = `${hotel?.name || ""} ${hotel?.description || ""} riad hotel`;
+  const fallbackChain = getImageFallbackChain(hotel?.address, contextStr);
+  const primarySrc = hotel?.image_url || fallbackChain[0] || null;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     (hotel?.name || "") + "," + (hotel?.address || "")
   )}`;

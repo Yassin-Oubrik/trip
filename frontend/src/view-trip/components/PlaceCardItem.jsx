@@ -5,11 +5,15 @@ import { Clock, ExternalLink, MapPin, Ticket } from "lucide-react";
 import SmartImage from "@/components/custom/SmartImage";
 import FavoriteButton from "@/components/custom/FavoriteButton";
 import { generateStableFavoriteId, guessFavoriteCategory } from "@/services/favoritesStorage";
+import { getImageFallbackChain } from "@/services/moroccoData";
 
 function PlaceCardItem({ place, index = 0 }) {
   if (!place) return null;
 
-  const primarySrc = place?.image_url || null;
+  // Context-aware: combine place name + details + time to resolve the best image
+  const contextStr = `${place?.place || ""} ${place?.details || ""} ${place?.time || ""}`;
+  const fallbackChain = getImageFallbackChain(place?.place, contextStr);
+  const primarySrc = place?.image_url || fallbackChain[0] || null;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     place?.place || ""
   )}`;
