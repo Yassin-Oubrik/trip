@@ -28,16 +28,21 @@ const WELCOME_MESSAGE = {
 
 // Language detection for speech synthesis & recognition
 const detectLanguage = (text) => {
-  const t = text.toLowerCase();
-  const frWords = ["bonjour", "salut", "merci", "oui", "non", "plait", "pourquoi", "comment", "ou", "quand", "quel", "français"];
-  const arWords = ["salam", "chokran", "marhaba", "na3am", "la", "mzyan", "bzaf", "wesh", "kifash", "fin", "marrakesh", "maghrib", "السلام", "شكرا", "مرحبا"];
-  
-  let frCount = frWords.filter(w => t.includes(w)).length;
-  let arCount = arWords.filter(w => t.includes(w)).length;
-  
-  if (arCount > 0 && arCount >= frCount) return "ar-SA"; // Arabic
-  if (frCount > 0) return "fr-FR"; // French
-  return "en-US"; // English default
+  const t = (text || "").toLowerCase();
+  // Arabic / Darija Unicode range check first
+  if (/[\u0600-\u06FF]/.test(text)) return "ar-MA";
+  const frWords = ["bonjour", "salut", "merci", "oui", "non", "plait", "pourquoi", "comment", "quand", "quel", "fran", "je ", "vous ", "nous ", "est-ce"];
+  const darijaWords = ["salam", "chokran", "labas", "mzyan", "bzaf", "wesh", "kifash", "fin kayn", "3ndek", "bghit", "maghrib", "walo", "daba"];
+  const arWords = ["marhaba", "na3am", "السلام", "شكرا", "مرحبا", "نعم", "لا"];
+
+  const frScore = frWords.filter(w => t.includes(w)).length;
+  const darijaScore = darijaWords.filter(w => t.includes(w)).length;
+  const arScore = arWords.filter(w => t.includes(w)).length;
+
+  if (darijaScore > 0) return "ar-MA"; // Darija
+  if (arScore > 0) return "ar-SA";
+  if (frScore > 0) return "fr-FR";
+  return "en-US";
 };
 
 // Fallback conversational AI logic
@@ -241,10 +246,14 @@ function FloatingAiAssistant() {
   };
 
   const stopListening = useCallback(() => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-      setIsListening(false);
-    }
+    try {
+      if (recognitionRef.current) {
+        recognitionRef.current.onend = null; // prevent onend from re-triggering state changes
+        recognitionRef.current.stop();
+        recognitionRef.current = null;
+      }
+    } catch {}
+    setIsListening(false);
   }, []);
 
   const toggleListen = useCallback(() => {
@@ -292,7 +301,8 @@ function FloatingAiAssistant() {
     }
   };
 
-  const sendPrompt = async (value) => {
+  // Wrap sendPrompt in useCallback so event listeners always get the latest version
+  const sendPrompt = useCallback(async (value) => {
     if (isSending.current || typing) return;
     const nextPrompt = (value || prompt || "").trim();
     if (!nextPrompt) {
@@ -304,24 +314,21 @@ function FloatingAiAssistant() {
     setMessages((prev) => [...prev, { role: "user", text: nextPrompt }]);
     setPrompt("");
     if (!callMode) setTyping(true);
-    
-    if (isListening) stopListening();
+    stopListening();
 
     try {
       if (callMode) setCallState("processing");
-      
-      // Inject favorites context into system prompt indirectly via the first message or backend
+
       const currentMessages = messagesRef.current;
-      let reply = await chatWithAssistant(nextPrompt, currentMessages.slice(1)); 
-      
+      let reply = await chatWithAssistant(nextPrompt, currentMessages.slice(1));
+
       if (!reply) {
-         // Fallback if real AI fails
-         await new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 800));
-         reply = getFallbackAiReply(nextPrompt);
+        await new Promise((resolve) => setTimeout(resolve, 600 + Math.random() * 600));
+        reply = getFallbackAiReply(nextPrompt);
       }
 
       setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
-      
+
       const replyLang = detectLanguage(reply);
       const isFr = replyLang === "fr-FR";
       speakText(reply, isFr);
@@ -335,7 +342,8 @@ function FloatingAiAssistant() {
       setTyping(false);
       isSending.current = false;
     }
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typing, prompt, callMode, stopListening]);
 
   const clearChat = () => {
     setMessages([WELCOME_MESSAGE]);
@@ -350,17 +358,17 @@ function FloatingAiAssistant() {
     return () => window.removeEventListener("amudux:assistant:open", handler);
   }, []);
 
+  // Fix: use a ref so the event handler always calls the current sendPrompt
+  const sendPromptRef = useRef(sendPrompt);
+  useEffect(() => { sendPromptRef.current = sendPrompt; }, [sendPrompt]);
+
   useEffect(() => {
     const handleRecommend = (e) => {
       setOpen(true);
       if (e.detail?.favorite) {
         const fav = e.detail.favorite;
-        const autoPrompt = `I really like this ${fav.type}: ${fav.title} located in ${fav.location}. Can you build an itinerary or suggest similar places, restaurants, or luxury hotels nearby?`;
-        
-        // Auto-send after a small delay to allow opening animation
-        setTimeout(() => {
-          sendPrompt(autoPrompt);
-        }, 600);
+        const autoPrompt = `I really like this ${fav.type}: "${fav.title}" in ${fav.location}. Can you suggest similar places, restaurants, or luxury hotels nearby and build a mini itinerary around it?`;
+        setTimeout(() => sendPromptRef.current(autoPrompt), 700);
       }
     };
     window.addEventListener("amudux:ai:recommend", handleRecommend);
@@ -390,16 +398,24 @@ function FloatingAiAssistant() {
     return () => clearTimeout(focusTimer);
   }, [open, callMode, isListening, stopListening]);
 
-  // Call Mode auto-listening — guarded to prevent rapid loop
+  // Call Mode auto-listening — use a debounced ref to prevent rapid re-trigger loops
+  const callListenTimerRef = useRef(null);
   useEffect(() => {
-    if (callMode && callState === "idle" && !isListening && !callListeningStarted.current) {
-      callListeningStarted.current = true;
-      startListening();
-      setCallState("listening");
-    }
     if (!callMode) {
       callListeningStarted.current = false;
+      clearTimeout(callListenTimerRef.current);
+      return;
     }
+    if (callMode && callState === "idle" && !isListening && !callListeningStarted.current) {
+      callListeningStarted.current = true;
+      // Small delay prevents micro-loop when callState flips to idle immediately after speaking
+      callListenTimerRef.current = setTimeout(() => {
+        callListeningStarted.current = false;
+        startListening();
+        setCallState("listening");
+      }, 800);
+    }
+    return () => clearTimeout(callListenTimerRef.current);
   }, [callMode, callState, isListening]);
 
   return (
