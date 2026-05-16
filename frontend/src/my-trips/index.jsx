@@ -4,9 +4,8 @@ import {
   deleteTripById,
   duplicateTripById,
   getAllTrips,
-  getFavoriteTripIds,
-  toggleFavoriteTrip,
 } from "@/services/tripStorage";
+import { getFavoriteTripIds, toggleFavoriteTrip } from "@/services/favoritesStorage";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { exportTripToPdf } from "@/services/tripExport";

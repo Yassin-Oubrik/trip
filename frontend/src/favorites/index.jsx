@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { getAllTrips, getFavoriteTripIds, toggleFavoriteTrip } from "@/services/tripStorage";
+import { getAllTrips } from "@/services/tripStorage";
+import { getFavoriteTripIds, toggleFavoriteTrip } from "@/services/favoritesStorage";
 import UserTripCardItem from "@/my-trips/components/UserTripCardItem";
 import { toast } from "sonner";
 

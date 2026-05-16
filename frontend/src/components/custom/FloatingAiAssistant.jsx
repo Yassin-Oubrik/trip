@@ -132,6 +132,8 @@ function FloatingAiAssistant() {
     const saved = safeGet(CHAT_STORAGE_KEY, null);
     return Array.isArray(saved) && saved.length > 0 ? saved : [WELCOME_MESSAGE];
   });
+  const messagesRef = useRef(messages);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
   
   const [voiceMode, setVoiceMode] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -308,8 +310,9 @@ function FloatingAiAssistant() {
     try {
       if (callMode) setCallState("processing");
       
-      // Attempt real AI call first
-      let reply = await chatWithAssistant(nextPrompt, messages.slice(1, -1)); // exclude welcome message
+      // Inject favorites context into system prompt indirectly via the first message or backend
+      const currentMessages = messagesRef.current;
+      let reply = await chatWithAssistant(nextPrompt, currentMessages.slice(1)); 
       
       if (!reply) {
          // Fallback if real AI fails
@@ -345,6 +348,23 @@ function FloatingAiAssistant() {
     const handler = () => setOpen(true);
     window.addEventListener("amudux:assistant:open", handler);
     return () => window.removeEventListener("amudux:assistant:open", handler);
+  }, []);
+
+  useEffect(() => {
+    const handleRecommend = (e) => {
+      setOpen(true);
+      if (e.detail?.favorite) {
+        const fav = e.detail.favorite;
+        const autoPrompt = `I really like this ${fav.type}: ${fav.title} located in ${fav.location}. Can you build an itinerary or suggest similar places, restaurants, or luxury hotels nearby?`;
+        
+        // Auto-send after a small delay to allow opening animation
+        setTimeout(() => {
+          sendPrompt(autoPrompt);
+        }, 600);
+      }
+    };
+    window.addEventListener("amudux:ai:recommend", handleRecommend);
+    return () => window.removeEventListener("amudux:ai:recommend", handleRecommend);
   }, []);
 
   useEffect(() => {

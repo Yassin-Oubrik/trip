@@ -2,7 +2,9 @@ import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CalendarClock, Heart, Lightbulb, Wallet } from "lucide-react";
-import { getAllTrips, getFavoriteTripIds } from "@/services/tripStorage";
+import { getAllTrips } from "@/services/tripStorage";
+import { getFavoriteTripIds } from "@/services/favoritesStorage";
+import FavoritesSection from "./components/FavoritesSection";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
 
@@ -64,6 +66,9 @@ function Dashboard() {
           </AreaChart>
         </ResponsiveContainer>
       </div>
+
+      {/* Interactive Favorites Hub */}
+      <FavoritesSection />
     </div>
   );
 }

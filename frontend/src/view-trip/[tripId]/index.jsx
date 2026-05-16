@@ -10,9 +10,8 @@ import {
   deleteTripById,
   duplicateTripById,
   getTripById,
-  isFavoriteTrip,
-  toggleFavoriteTrip,
 } from "@/services/tripStorage";
+import { isFavorite, toggleFavoriteTrip } from "@/services/favoritesStorage";
 import { Button } from "@/components/ui/button";
 import { Copy, FileDown, Heart, Loader2, Pencil, PlaneTakeoff, Trash2 } from "lucide-react";
 import { exportTripToPdf } from "@/services/tripExport";
@@ -36,7 +35,7 @@ function Viewtrip() {
         const tripData = getTripById(tripId);
         if (tripData) {
           setTrip(tripData);
-          setFavorite(isFavoriteTrip(tripId));
+          setFavorite(isFavorite(tripId));
         } else {
           setTrip(null);
           toast("No trip found");

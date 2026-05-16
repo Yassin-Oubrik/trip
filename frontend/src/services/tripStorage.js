@@ -1,7 +1,6 @@
 import { safeGet, safeSet } from "./safeStorage";
 
 const TRIPS_KEY = "morocco_ai_trips";
-const FAVORITES_KEY = "morocco_ai_favorites";
 
 export const getAllTrips = () => {
   const parsed = safeGet(TRIPS_KEY, []);
@@ -59,29 +58,4 @@ export const duplicateTripById = (tripId) => {
   return duplicatedTrip;
 };
 
-const getFavorites = () => {
-  const parsed = safeGet(FAVORITES_KEY, []);
-  return Array.isArray(parsed) ? parsed : [];
-};
 
-const setFavorites = (favorites) => {
-  safeSet(FAVORITES_KEY, Array.isArray(favorites) ? favorites : []);
-};
-
-export const isFavoriteTrip = (tripId) => {
-  if (!tripId) return false;
-  return getFavorites().includes(tripId);
-};
-
-export const toggleFavoriteTrip = (tripId) => {
-  if (!tripId) return false;
-  const favorites = getFavorites();
-  const exists = favorites.includes(tripId);
-  const next = exists
-    ? favorites.filter((id) => id !== tripId)
-    : [tripId, ...favorites];
-  setFavorites(next);
-  return !exists;
-};
-
-export const getFavoriteTripIds = () => getFavorites();

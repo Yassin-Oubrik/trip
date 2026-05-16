@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { buildMockTripData, normalizeTripData } from "./moroccoData";
+import { getAllFavorites } from "./favoritesStorage";
 
 const apiKey = import.meta.env.VITE_GOOGLE_GEMINI_AI_API_KEY;
 
@@ -117,12 +118,19 @@ export const chatWithAssistant = async (prompt, history = []) => {
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
+    const favorites = getAllFavorites();
+    const favContext = favorites.length > 0
+      ? `User's saved favorites: ${favorites.map(f => `${f.title} (${f.type} in ${f.location})`).join(", ")}`
+      : "User has no saved favorites yet.";
+
     const systemInstruction = `You are the AMUDUX Premium Travel Concierge.
 You specialize in Morocco travel (Marrakech, Fes, Sahara, etc.).
 Your goal is to provide personalized, high-end travel guidance.
 Context Rules:
 - You are aware of the current trip destination and weather conditions (if they are discussed in the chat history or context).
+- ${favContext}
 - ALWAYS adapt your recommendations based on the weather (e.g., suggest indoor souks/museums if raining, or evening rooftop dinners if clear and warm).
+- Proactively suggest itineraries or connections using their saved favorites if they ask for recommendations.
 Language rules:
 - Automatically detect the user's language (English, French, Arabic, or Moroccan Darija).
 - Respond in the SAME language the user speaks.
