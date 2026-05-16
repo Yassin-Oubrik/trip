@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
 import PlaceCardItem from "./PlaceCardItem";
 import { CalendarDays, MapPin } from "lucide-react";
@@ -8,8 +9,9 @@ function PlacesToVisit({ trip }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3, duration: 0.5 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5 }}
       className="mt-8"
     >
       <div className="flex items-center gap-2.5 mb-6">
@@ -28,8 +30,9 @@ function PlacesToVisit({ trip }) {
           <motion.div
             key={`${dayItem?.day || "day"}-${dayIndex}`}
             initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.1 + dayIndex * 0.1, duration: 0.45 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ delay: (dayIndex % 3) * 0.08, duration: 0.45 }}
             className="relative"
           >
             {/* Timeline dot */}
@@ -83,4 +86,4 @@ function PlacesToVisit({ trip }) {
   );
 }
 
-export default PlacesToVisit;
+export default memo(PlacesToVisit);

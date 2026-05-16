@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState, useEffect, useRef, useCallback, memo } from "react";
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, CircleMarker } from "react-leaflet";
 import { motion, AnimatePresence } from "framer-motion";
 import "leaflet/dist/leaflet.css";
@@ -130,7 +130,7 @@ function MapLoadingOverlay() {
 }
 
 /* ── Destination sidebar card ── */
-function DestCard({ city, selected, onClick }) {
+const DestCard = memo(function DestCard({ city, selected, onClick }) {
   const meta = TYPE_META[city.type] || TYPE_META.City;
   const Icon = meta.icon;
   return (
@@ -159,7 +159,7 @@ function DestCard({ city, selected, onClick }) {
       </div>
     </motion.button>
   );
-}
+});
 
 export default function ExploreMap() {
   const navigate = useNavigate();
@@ -192,6 +192,31 @@ export default function ExploreMap() {
 
   const cityInfo = CITY_INFO[selected?.name] || { budget: "800–1600 MAD/day", weather: "24°C", rating: 4.7, time: "2–4 days" };
   const selMeta = TYPE_META[selected?.type] || TYPE_META.City;
+
+  // Memoize glow icons keyed by "cityName-isSelected" to avoid SVG re-creation on every render
+  const glowIconCache = useMemo(() => {
+    const cache = {};
+    MOROCCO_DESTINATIONS.filter(c => typeof c.lat === "number").forEach(city => {
+      const meta = TYPE_META[city.type] || TYPE_META.City;
+      cache[`${city.name}-0`] = makeGlowIcon(meta.color, meta.glow, false);
+      cache[`${city.name}-1`] = makeGlowIcon(meta.color, meta.glow, true);
+    });
+    return cache;
+  }, []); // built once — markers never change
+
+  const handleDestCardClick = useCallback((city) => {
+    setSelected(city);
+    setImgLoaded(false);
+  }, []);
+
+  const handleMarkerClick = useCallback((city) => {
+    setSelected(city);
+    setImgLoaded(false);
+  }, []);
+
+  const handleRouteToggle = useCallback((route) => {
+    setActiveRoute(prev => prev?.label === route.label ? null : route);
+  }, []);
 
   return (
     <div className="flex h-[calc(100vh-4rem)] overflow-hidden">
@@ -251,7 +276,7 @@ export default function ExploreMap() {
             {AI_ROUTES.map(route => (
               <button
                 key={route.label}
-                onClick={() => setActiveRoute(activeRoute?.label === route.label ? null : route)}
+                onClick={() => handleRouteToggle(route)}
                 className={`w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs transition-all duration-200 text-left border ${
                   activeRoute?.label === route.label
                     ? "border-white/[0.12] bg-white/[0.06]"
@@ -272,7 +297,12 @@ export default function ExploreMap() {
             {filtered.length} Destinations
           </p>
           {filtered.map(city => (
-            <DestCard key={city.name} city={city} selected={selected?.name === city.name} onClick={() => { setSelected(city); setImgLoaded(false); }} />
+            <DestCard
+              key={city.name}
+              city={city}
+              selected={selected?.name === city.name}
+              onClick={() => handleDestCardClick(city)}
+            />
           ))}
         </div>
       </motion.div>
@@ -340,14 +370,13 @@ export default function ExploreMap() {
 
             {/* Markers */}
             {MOROCCO_DESTINATIONS.filter(c => typeof c.lat === "number").map(city => {
-              const meta = TYPE_META[city.type] || TYPE_META.City;
               const isSel = selected?.name === city.name;
               return (
                 <Marker
                   key={city.name}
                   position={[city.lat, city.lng]}
-                  icon={makeGlowIcon(meta.color, meta.glow, isSel)}
-                  eventHandlers={{ click: () => { setSelected(city); setImgLoaded(false); } }}
+                  icon={glowIconCache[`${city.name}-${isSel ? 1 : 0}`]}
+                  eventHandlers={{ click: () => handleMarkerClick(city) }}
                 >
                   <Popup className="premium-popup">
                     <div className="p-1 min-w-[140px]">

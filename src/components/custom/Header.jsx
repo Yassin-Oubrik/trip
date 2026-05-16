@@ -22,13 +22,20 @@ import { useTheme } from "next-themes";
 import { useLanguage } from "../providers/language-provider";
 
 function Header() {
-  const session = getSession();
+  const [session, setSession] = useState(() => getSession());
   const navigate = useNavigate();
   const { theme, resolvedTheme } = useTheme();
   const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
+
+  // Sync session when login/logout/update fires
+  useEffect(() => {
+    const refreshSession = () => setSession(getSession());
+    window.addEventListener("amudux:session:changed", refreshSession);
+    return () => window.removeEventListener("amudux:session:changed", refreshSession);
+  }, []);
 
   // Close profile dropdown on outside click
   useEffect(() => {

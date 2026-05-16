@@ -16,6 +16,7 @@ export const loginSession = ({ email, name }) => {
     createdAt: existing?.createdAt || new Date().toISOString(),
   };
   safeSet(SESSION_KEY, session);
+  window.dispatchEvent(new CustomEvent("amudux:session:changed"));
   return session;
 };
 
@@ -33,9 +34,11 @@ export const updateSession = (updates) => {
     updatedAt: new Date().toISOString(),
   };
   safeSet(SESSION_KEY, next);
+  window.dispatchEvent(new CustomEvent("amudux:session:changed"));
   return next;
 };
 
 export const logoutSession = () => {
   safeRemove(SESSION_KEY);
+  window.dispatchEvent(new CustomEvent("amudux:session:changed"));
 };

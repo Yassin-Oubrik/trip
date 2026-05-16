@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Clock, ExternalLink, MapPin, Ticket } from "lucide-react";
@@ -14,8 +15,9 @@ function PlaceCardItem({ place, index = 0 }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: -16 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.07, duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ delay: (index % 4) * 0.06, duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
       whileHover={{ y: -3, scale: 1.005 }}
       className="group"
     >
@@ -68,4 +70,4 @@ function PlaceCardItem({ place, index = 0 }) {
   );
 }
 
-export default PlaceCardItem;
+export default memo(PlaceCardItem);

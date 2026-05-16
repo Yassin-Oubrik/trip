@@ -66,8 +66,9 @@ export default function WeatherTimeline({ trip }) {
           {weatherData?.map((dayInfo, idx) => (
             <motion.div
               initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: idx * 0.1, duration: 0.5 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-20px" }}
+              transition={{ delay: idx * 0.07, duration: 0.4 }}
               key={idx}
               className="min-w-[160px] flex-shrink-0 relative overflow-hidden rounded-2xl bg-white/[0.02] border border-white/[0.08] p-4 backdrop-blur-md transition-all hover:bg-white/[0.04] hover:border-cyan-500/30 group"
             >

@@ -71,6 +71,8 @@ function SmartImage({
         alt={alt}
         onError={handleError}
         onLoad={handleLoad}
+        loading="lazy"
+        decoding="async"
         className={`
           h-full w-full object-cover
           transition-all duration-700 ease-out

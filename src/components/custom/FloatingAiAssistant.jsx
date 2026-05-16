@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { 
   Bot, MessageCircle, SendHorizonal, Sparkles, Trash2, X, 
@@ -147,41 +147,7 @@ function FloatingAiAssistant() {
   const inputRef = useRef(null);
   const fileInputRef = useRef(null);
   const recognitionRef = useRef(null);
-
-  useEffect(() => {
-    const handler = () => setOpen(true);
-    window.addEventListener("amudux:assistant:open", handler);
-    return () => window.removeEventListener("amudux:assistant:open", handler);
-  }, []);
-
-  useEffect(() => {
-    if (messages.length > 1) {
-      safeSet(CHAT_STORAGE_KEY, messages.slice(-50));
-    }
-  }, [messages]);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, typing, callMode]);
-
-  // Focus input when chat opens
-  useEffect(() => {
-    if (open && !callMode) {
-      setTimeout(() => inputRef.current?.focus(), 200);
-    } else if (!open) {
-      if (isListening) stopListening();
-      window.speechSynthesis?.cancel();
-      if (callMode) setCallMode(false);
-    }
-  }, [open, callMode]);
-
-  // Call Mode auto-listening
-  useEffect(() => {
-    if (callMode && callState === "idle" && !isListening) {
-      startListening();
-      setCallState("listening");
-    }
-  }, [callMode, callState]);
+  const callListeningStarted = useRef(false);
 
   // Speech Recognition Initialization
   const startListening = () => {
@@ -272,17 +238,17 @@ function FloatingAiAssistant() {
     window.speechSynthesis.speak(utterance);
   };
 
-  const toggleListen = () => {
-    if (isListening) stopListening();
-    else startListening();
-  };
-
-  const stopListening = () => {
+  const stopListening = useCallback(() => {
     if (recognitionRef.current) {
       recognitionRef.current.stop();
       setIsListening(false);
     }
-  };
+  }, []);
+
+  const toggleListen = useCallback(() => {
+    if (isListening) stopListening();
+    else startListening();
+  }, [isListening, stopListening]);
 
   const toggleCallMode = () => {
     if (callMode) {
@@ -374,6 +340,47 @@ function FloatingAiAssistant() {
     window.speechSynthesis?.cancel();
     if (callMode) setCallState("idle");
   };
+
+  useEffect(() => {
+    const handler = () => setOpen(true);
+    window.addEventListener("amudux:assistant:open", handler);
+    return () => window.removeEventListener("amudux:assistant:open", handler);
+  }, []);
+
+  useEffect(() => {
+    if (messages.length > 1) {
+      safeSet(CHAT_STORAGE_KEY, messages.slice(-50));
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, typing, callMode]);
+
+  // Focus input when chat opens
+  useEffect(() => {
+    let focusTimer;
+    if (open && !callMode) {
+      focusTimer = setTimeout(() => inputRef.current?.focus(), 200);
+    } else if (!open) {
+      if (isListening) stopListening();
+      window.speechSynthesis?.cancel();
+      if (callMode) setCallMode(false);
+    }
+    return () => clearTimeout(focusTimer);
+  }, [open, callMode, isListening, stopListening]);
+
+  // Call Mode auto-listening — guarded to prevent rapid loop
+  useEffect(() => {
+    if (callMode && callState === "idle" && !isListening && !callListeningStarted.current) {
+      callListeningStarted.current = true;
+      startListening();
+      setCallState("listening");
+    }
+    if (!callMode) {
+      callListeningStarted.current = false;
+    }
+  }, [callMode, callState, isListening]);
 
   return (
     <div className="fixed bottom-5 right-5 z-[9999] flex flex-col items-end gap-3">

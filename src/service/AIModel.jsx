@@ -3,6 +3,9 @@ import { buildMockTripData, normalizeTripData } from "./moroccoData";
 
 const apiKey = import.meta.env.VITE_GOOGLE_GEMINI_AI_API_KEY;
 
+// ─── Module-level singleton — instantiated once, reused forever ───────────────
+const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
+
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 15000;
 
@@ -10,7 +13,6 @@ const TIMEOUT_MS = 15000;
  * Attempt a single AI generation with timeout.
  */
 const attemptGeneration = async (prompt) => {
-  const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
     model: "gemini-1.5-flash",
     generationConfig: {
@@ -110,10 +112,9 @@ export const generateTripData = async ({
  * Maintains history and supports multilingual contextual discussions.
  */
 export const chatWithAssistant = async (prompt, history = []) => {
-  if (!apiKey) return null;
+  if (!apiKey || !genAI) return null;
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     const systemInstruction = `You are the AMUDUX Premium Travel Concierge.

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { getMoroccoImageByText } from "@/service/moroccoData";
@@ -18,8 +19,9 @@ function HotelCardItem({ hotel, index = 0 }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.09, duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ delay: index * 0.08, duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
       whileHover={{ y: -6, scale: 1.01 }}
       className="group"
     >
@@ -83,4 +85,4 @@ function HotelCardItem({ hotel, index = 0 }) {
   );
 }
 
-export default HotelCardItem;
+export default memo(HotelCardItem);

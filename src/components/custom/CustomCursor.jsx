@@ -17,8 +17,13 @@ export default function CustomCursor() {
       cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
     };
 
+    const lastTarget = { current: null };
     const handleMouseOver = (e) => {
       const target = e.target;
+      // Skip if same element — avoid redundant closest() traversal
+      if (target === lastTarget.current) return;
+      lastTarget.current = target;
+
       const isClickable = target.tagName.toLowerCase() === 'button' ||
                           target.tagName.toLowerCase() === 'a' ||
                           target.closest('button') ||

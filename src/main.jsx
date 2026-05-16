@@ -1,37 +1,51 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom";
-import App from "./App.jsx";
-import CreateTrip from "./create-trip/index.jsx";
+// ─── Shell / always-needed (eager) ───────────────────────────────────────────
 import Header from "./components/custom/Header.jsx";
 import { Toaster } from "./components/ui/sonner.jsx";
-import Viewtrip from "./view-trip/[tripId]/index.jsx";
-import MyTrips from "./my-trips/index.jsx";
 import { ThemeProvider } from "./components/providers/theme-provider.jsx";
-import ExploreMap from "./explore-map/index.jsx";
-import Dashboard from "./dashboard/index.jsx";
-import Login from "./auth/Login.jsx";
-import Register from "./auth/Register.jsx";
-import ForgotPassword from "./auth/ForgotPassword.jsx";
-import Profile from "./profile/index.jsx";
 import ProtectedRoute from "./components/custom/ProtectedRoute.jsx";
 import FloatingAiAssistant from "./components/custom/FloatingAiAssistant.jsx";
 import GlobalErrorBoundary from "./components/custom/GlobalErrorBoundary.jsx";
-import LearnTifinagh from "./tifinagh/index.jsx";
-import Favorites from "./favorites/index.jsx";
-import Settings from "./settings/index.jsx";
 import { LanguageProvider } from "./components/providers/language-provider.jsx";
 import CustomCursor from "./components/custom/CustomCursor.jsx";
 import GlobalSupportModal from "./components/custom/GlobalSupportModal.jsx";
 import FloatingSupportButton from "./components/custom/FloatingSupportButton.jsx";
+
+// ─── Page routes (lazy — only loaded when visited) ───────────────────────────
+const App          = lazy(() => import("./App.jsx"));
+const CreateTrip   = lazy(() => import("./create-trip/index.jsx"));
+const Viewtrip     = lazy(() => import("./view-trip/[tripId]/index.jsx"));
+const MyTrips      = lazy(() => import("./my-trips/index.jsx"));
+const ExploreMap   = lazy(() => import("./explore-map/index.jsx"));
+const Dashboard    = lazy(() => import("./dashboard/index.jsx"));
+const Login        = lazy(() => import("./auth/Login.jsx"));
+const Register     = lazy(() => import("./auth/Register.jsx"));
+const ForgotPassword = lazy(() => import("./auth/ForgotPassword.jsx"));
+const Profile      = lazy(() => import("./profile/index.jsx"));
+const LearnTifinagh = lazy(() => import("./tifinagh/index.jsx"));
+const Favorites    = lazy(() => import("./favorites/index.jsx"));
+const Settings     = lazy(() => import("./settings/index.jsx"));
+
+// ─── Minimal inline page-loading fallback (no extra dep) ─────────────────────
+function PageLoader() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="h-8 w-8 rounded-full border-2 border-white/10 border-t-cyan-400 animate-spin" />
+    </div>
+  );
+}
 
 function RootLayout() {
   return (
     <>
       <CustomCursor />
       <Header />
-      <Outlet />
+      <Suspense fallback={<PageLoader />}>
+        <Outlet />
+      </Suspense>
       <Toaster />
       <FloatingAiAssistant />
       <FloatingSupportButton />
