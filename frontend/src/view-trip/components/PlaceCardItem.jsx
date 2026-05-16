@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Clock, ExternalLink, MapPin, Ticket } from "lucide-react";
 import SmartImage from "@/components/custom/SmartImage";
+import FavoriteButton from "@/components/custom/FavoriteButton";
+import { generateStableFavoriteId, guessFavoriteCategory } from "@/services/favoritesStorage";
 
 function PlaceCardItem({ place, index = 0 }) {
   if (!place) return null;
@@ -11,6 +13,16 @@ function PlaceCardItem({ place, index = 0 }) {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     place?.place || ""
   )}`;
+
+  const category = guessFavoriteCategory(place?.place, place?.details);
+  const placeItem = {
+    id: generateStableFavoriteId(category, place?.place, place?.place),
+    type: category,
+    title: place?.place,
+    location: place?.place || "",
+    image: primarySrc,
+    description: place?.details || "",
+  };
 
   return (
     <motion.div
@@ -32,6 +44,12 @@ function PlaceCardItem({ place, index = 0 }) {
             zoom
           >
             <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-transparent to-black/30 pointer-events-none" />
+            
+            {/* Favorite Button Overlay */}
+            <FavoriteButton 
+              item={placeItem} 
+              className="absolute -top-1 -right-1 scale-75 shadow-lg shadow-black/50" 
+            />
           </SmartImage>
 
           {/* Info */}

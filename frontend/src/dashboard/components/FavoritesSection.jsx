@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { getAllFavorites } from "@/services/favoritesStorage";
 import FavoriteCard from "./FavoriteCard";
 
-const FILTER_TABS = ["All", "Trips", "Destinations", "Hotels", "Dining"];
+const FILTER_TABS = ["All", "Trips", "Destinations", "Hotels", "Dining", "Experiences"];
 
 function FavoritesSection() {
   const [favorites, setFavorites] = useState([]);
@@ -29,6 +29,7 @@ function FavoritesSection() {
       Destinations: "destination",
       Hotels: "hotel",
       Dining: "restaurant",
+      Experiences: "experience",
     };
     const targetType = typeMap[activeFilter];
     return favorites.filter((f) => f.type === targetType);

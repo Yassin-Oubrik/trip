@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { getMoroccoImageByText } from "@/services/moroccoData";
 import { ExternalLink, MapPin, Star, DollarSign } from "lucide-react";
 import SmartImage from "@/components/custom/SmartImage";
+import FavoriteButton from "@/components/custom/FavoriteButton";
+import { generateStableFavoriteId } from "@/services/favoritesStorage";
 
 function HotelCardItem({ hotel, index = 0 }) {
   if (!hotel) return null;
@@ -15,6 +17,16 @@ function HotelCardItem({ hotel, index = 0 }) {
 
   const rating = parseFloat(hotel?.rating) || 0;
   const stars = Math.round(Math.min(Math.max(rating, 0), 5));
+
+  const hotelItem = {
+    id: generateStableFavoriteId("hotel", hotel?.name, hotel?.address),
+    type: "hotel",
+    title: hotel?.name,
+    location: hotel?.address || "",
+    image: primarySrc,
+    description: `A ${stars}-star stay starting at ${hotel?.price || "standard rates"}.`,
+    rating: hotel?.rating,
+  };
 
   return (
     <motion.div
@@ -45,6 +57,12 @@ function HotelCardItem({ hotel, index = 0 }) {
             </div>
             {/* Glow on hover */}
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-t from-cyan-500/10 to-transparent pointer-events-none" />
+            
+            {/* Favorite Button */}
+            <FavoriteButton 
+              item={hotelItem} 
+              className="absolute top-2.5 left-2.5" 
+            />
           </SmartImage>
 
           {/* Info */}

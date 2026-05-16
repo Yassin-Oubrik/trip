@@ -98,6 +98,21 @@ export const toggleFavorite = (favoriteObj) => {
   }
 };
 
+// --- Utilities for Global System ---
+
+export const generateStableFavoriteId = (type, title, location = "") => {
+  const safeStr = (str) => (str || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${type}-${safeStr(location)}-${safeStr(title)}`;
+};
+
+export const guessFavoriteCategory = (placeName, details = "") => {
+  const text = `${placeName} ${details}`.toLowerCase();
+  if (text.match(/restaurant|cafe|dining|food|eat|meal|bistro|brasserie|snack/)) return "restaurant";
+  if (text.match(/hotel|riad|resort|hostel|stay|villa|camp|bivouac/)) return "hotel";
+  if (text.match(/tour|camel|trek|experience|activity|ride|class|workshop|hike|balloon/)) return "experience";
+  return "destination";
+};
+
 // --- Legacy Helpers for Backward Compatibility ---
 export const getFavoriteTripIds = () => {
   return getAllFavorites().filter(f => f.type === "trip").map(f => f.id);

@@ -11,6 +11,8 @@ import {
   Mountain, Waves, Building2, Trees, Landmark, Droplets, X,
 } from "lucide-react";
 import SmartImage from "@/components/custom/SmartImage";
+import FavoriteButton from "@/components/custom/FavoriteButton";
+import { generateStableFavoriteId } from "@/services/favoritesStorage";
 
 /* ── Type metadata ── */
 const TYPE_META = {
@@ -133,8 +135,19 @@ function MapLoadingOverlay() {
 const DestCard = memo(function DestCard({ city, selected, onClick }) {
   const meta = TYPE_META[city.type] || TYPE_META.City;
   const Icon = meta.icon;
+
+  const destItem = {
+    id: generateStableFavoriteId("destination", city.name, city.name),
+    type: "destination",
+    title: city.name,
+    location: "Morocco",
+    image: null,
+    description: `A beautiful ${city.type.toLowerCase()} destination in Morocco.`,
+  };
+
   return (
-    <motion.button
+    <div className="relative group">
+      <motion.button
       whileHover={{ x: 4, scale: 1.01 }}
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
@@ -158,6 +171,11 @@ const DestCard = memo(function DestCard({ city, selected, onClick }) {
         {selected && <ChevronRight className="h-3.5 w-3.5 text-cyan-400 flex-shrink-0" />}
       </div>
     </motion.button>
+    
+    <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+      <FavoriteButton item={destItem} className="scale-75 shadow-md" />
+    </div>
+  </div>
   );
 });
 
