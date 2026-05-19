@@ -62,7 +62,14 @@ const router = createBrowserRouter([
       { index: true, element: <App /> },
       { path: "create-trip", element: <CreateTrip /> },
       { path: "view-trip/:tripId", element: <Viewtrip /> },
-      { path: "my-trips", element: <MyTrips /> },
+      {
+        path: "my-trips",
+        element: (
+          <ProtectedRoute>
+            <MyTrips />
+          </ProtectedRoute>
+        ),
+      },
       { path: "explore-map", element: <ExploreMap /> },
       {
         path: "dashboard",
@@ -74,7 +81,14 @@ const router = createBrowserRouter([
       },
       { path: "profile", element: <Profile /> },
       { path: "learn-tifinagh", element: <LearnTifinagh /> },
-      { path: "favorites", element: <Favorites /> },
+      {
+        path: "favorites",
+        element: (
+          <ProtectedRoute>
+            <Favorites />
+          </ProtectedRoute>
+        ),
+      },
       { path: "settings", element: <Settings /> },
       { path: "auth/login", element: <Login /> },
       { path: "auth/register", element: <Register /> },

@@ -1,20 +1,31 @@
 import { safeGet, safeSet } from "./safeStorage";
+import { getSession } from "./sessionStorage";
 
 const TRIPS_KEY = "morocco_ai_trips";
 
-export const getAllTrips = () => {
+export const getAllTripsRaw = () => {
   const parsed = safeGet(TRIPS_KEY, []);
   return Array.isArray(parsed) ? parsed : [];
+};
+
+export const getAllTrips = () => {
+  const trips = getAllTripsRaw();
+  const session = getSession();
+  const userId = session ? session.email : "guest";
+  return trips.filter((trip) => (trip?.userId || "guest") === userId);
 };
 
 export const saveTrip = (trip) => {
   if (!trip || typeof trip !== "object" || !trip.id) {
     return null;
   }
-  const trips = getAllTrips();
-  const nextTrips = [trip, ...trips];
+  const session = getSession();
+  const userId = session ? session.email : "guest";
+  const trips = getAllTripsRaw();
+  const tripWithUser = { ...trip, userId };
+  const nextTrips = [tripWithUser, ...trips];
   safeSet(TRIPS_KEY, nextTrips);
-  return trip;
+  return tripWithUser;
 };
 
 export const getTripById = (tripId) => {
@@ -25,9 +36,11 @@ export const getTripById = (tripId) => {
 
 export const updateTripById = (tripId, updates) => {
   if (!tripId) return null;
-  const trips = getAllTrips();
+  const trips = getAllTripsRaw();
+  const session = getSession();
+  const userId = session ? session.email : "guest";
   const nextTrips = trips.map((trip) =>
-    trip?.id === tripId
+    trip?.id === tripId && (trip?.userId || "guest") === userId
       ? { ...trip, ...updates, updatedAt: new Date().toISOString() }
       : trip
   );
@@ -37,10 +50,12 @@ export const updateTripById = (tripId, updates) => {
 
 export const deleteTripById = (tripId) => {
   if (!tripId) return [];
-  const trips = getAllTrips();
-  const nextTrips = trips.filter((trip) => trip?.id !== tripId);
+  const trips = getAllTripsRaw();
+  const session = getSession();
+  const userId = session ? session.email : "guest";
+  const nextTrips = trips.filter((trip) => !(trip?.id === tripId && (trip?.userId || "guest") === userId));
   safeSet(TRIPS_KEY, nextTrips);
-  return nextTrips;
+  return nextTrips.filter((trip) => (trip?.userId || "guest") === userId);
 };
 
 export const duplicateTripById = (tripId) => {
@@ -57,5 +72,6 @@ export const duplicateTripById = (tripId) => {
   saveTrip(duplicatedTrip);
   return duplicatedTrip;
 };
+
 
 

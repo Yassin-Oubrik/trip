@@ -13,17 +13,17 @@ import { toast } from "sonner";
 const CHAT_STORAGE_KEY = "amudux_chat_history_v2";
 
 const QUICK_PROMPTS = [
-  "Best 4 days in Marrakech",
-  "Luxury desert + riad plan",
-  "Family trip from Casablanca",
-  "Best season to visit",
-  "Hidden gems in Fes",
-  "Parle-tu français ?",
+  "Plan 4 magical days in Marrakech ✨",
+  "Best luxury desert camp in Sahara?",
+  "Hidden gems in Fes medina 🕌",
+  "Romantic riad for a couple?",
+  "Best surf spots near Essaouira?",
+  "Qu'est-ce qu'il faut voir au Maroc ?",
 ];
 
 const WELCOME_MESSAGE = {
   role: "assistant",
-  text: "Welcome to AMUDUX AI. I'm your premium travel concierge. How can I perfect your Morocco journey today?",
+  text: "Marhaba! 🇲🇦 I'm Amira, your personal Morocco travel concierge. Whether you're dreaming of Sahara sunsets, Fes medina adventures, or a luxury riad escape — I've got you covered. What kind of Morocco experience are you imagining?",
 };
 
 // Language detection for speech synthesis & recognition
@@ -45,71 +45,75 @@ const detectLanguage = (text) => {
   return "en-US";
 };
 
-// Fallback conversational AI logic
+// Natural, intent-based fallback when the live AI is unavailable
 const getFallbackAiReply = (prompt) => {
   try {
-    const text = (prompt || "").toLowerCase();
-    const isFr = detectLanguage(text) === "fr-FR";
-    const isAr = detectLanguage(text) === "ar-SA";
-    
+    const t = (prompt || "").toLowerCase();
+    const lang = detectLanguage(prompt);
+    const isFr = lang === "fr-FR";
+    const isAr = lang === "ar-SA" || lang === "ar-MA";
+
     if (isAr) {
-      return "مرحبا! أنا مساعدك الشخصي للسفر في المغرب. كيف يمكنني مساعدتك اليوم؟";
+      return "مرحباً! أنا أميرة، مرشدتك السياحية في المغرب. سواء كنت تحلم بصحراء مرزوكة أو مدينة فاس العتيقة، يسعدني مساعدتك. ما نوع التجربة التي تبحث عنها؟";
     }
 
-    // Greeting
-    if (text.includes("hello") || text.includes("hi") || text.includes("bonjour") || text.includes("salut")) {
-      return isFr 
-        ? "Bonjour ! Je suis votre concierge de voyage personnel. Avez-vous une destination en tête pour le Maroc ?"
-        : "Hello! I'm your personal travel concierge. Do you have a specific Moroccan destination in mind?";
-    }
-
-    if (text.includes("marrakech")) {
-      return isFr 
-        ? "Excellent choix. Marrakech est magique. Pour une première visite, la Médina et le Jardin Majorelle sont incontournables. Souhaitez-vous que je vous suggère des restaurants en terrasse pour le coucher du soleil ?"
-        : "Excellent choice. Marrakech is magical! For a first visit, the Medina and Majorelle Garden are must-sees. Would you like me to suggest some rooftop restaurants for sunset?";
-    }
-    
-    if (text.includes("desert") || text.includes("sahara") || text.includes("merzouga")) {
+    if (t.match(/desert|sahara|merzouga|dune|camel|chameau/)) {
       return isFr
-        ? "Le désert est une expérience inoubliable. Je recommande vivement un camp de luxe à Merzouga sous les étoiles, avec balade à dos de chameau. Voulez-vous que je l'ajoute à votre itinéraire ?"
-        : "The desert is an unforgettable experience. I highly recommend a luxury camp in Merzouga under the stars, with a camel trek. Shall I add this to your itinerary?";
+        ? "Le désert de Merzouga est sans doute l'expérience la plus magique du Maroc — imaginez le coucher de soleil sur les dunes, puis dormir sous les étoiles dans un camp de luxe. Pour une nuit vraiment inoubliable, je recommande les bivouacs privés hors des zones touristiques. Quand comptez-vous y aller ?"
+        : "Merzouga is honestly life-changing — picture a camel trek at sunset, then sleeping under a sky full of stars in a private desert camp. The key is booking away from the crowded tourist camps. When are you thinking of going?";
     }
-
-    if (text.includes("restaurant") || text.includes("food") || text.includes("eat") || text.includes("manger")) {
+    if (t.match(/marrakech|marrakesh|majorelle|djemaa|jemaa/)) {
       return isFr
-        ? "La gastronomie marocaine est incroyable ! Des tajines parfumés au couscous traditionnel du vendredi. Avez-vous des préférences alimentaires, comme végétarien ou sans gluten ?"
-        : "Moroccan gastronomy is incredible! From fragrant tagines to traditional Friday couscous. Do you have any dietary preferences, like vegetarian or gluten-free?";
+        ? "Marrakech est une explosion de sens ! Le matin tôt dans la médina avant les foules, le Jardin Majorelle pour souffler, puis les terrasses autour de Jemaa el-Fna au coucher du soleil — c'est absolument enivrant. C'est votre première visite ?"
+        : "Marrakech hits different — especially early morning in the medina before the crowds. The Jardin Majorelle is a perfect escape, and rooftop restaurants around Jemaa el-Fna at sunset are unforgettable. Is this your first time there?";
     }
-
-    if (text.includes("yes") || text.includes("sure") || text.includes("oui") || text.includes("ajouter")) {
+    if (t.match(/fes|fez|f[eè]s|tannerie|bou inania/)) {
       return isFr
-        ? "Parfait, je l'ai noté pour votre voyage. Y a-t-il autre chose que vous aimeriez explorer, comme la magnifique côte atlantique ou les montagnes de l'Atlas ?"
-        : "Perfect, I've noted that down for your trip. Is there anything else you'd like to explore, like the beautiful Atlantic coast or the Atlas Mountains?";
+        ? "Fès est la ville la plus envoûtante du Maroc — c'est comme voyager dans le temps. La médina de Fès el-Bali est la plus grande médina médiévale du monde. Les tanneries sont spectaculaires vues depuis les terrasses des maroquineries. Vous aimez l'histoire et l'architecture ?"
+        : "Fes is wild — it feels like the medieval world never ended. The tanneries viewed from leather shop terraces are one of Morocco's most iconic sights. The Bou Inania Medersa is stunning too. Are you more into culture or would you want day trips as well?";
+    }
+    if (t.match(/chefchaouen|chaouen|blue city/)) {
+      return isFr
+        ? "Chefchaouen est un rêve photographique — des ruelles bleues dans les montagnes du Rif avec une énergie vraiment apaisante. Comptez au moins 2 nuits pour vraiment la savourer. Vous voyagez avec qui ?"
+        : "Chefchaouen is one of the most photogenic places on earth — every alley is a different shade of blue. But beyond the photos, it has this incredibly calm mountain energy that surprises most visitors. I'd suggest at least 2 nights. Traveling solo or with someone?";
+    }
+    if (t.match(/restaurant|food|eat|manger|tagine|couscous|pastilla|cuisine/)) {
+      return isFr
+        ? "La gastronomie marocaine est bien plus que le tajine ! La pastilla (tourte salée-sucrée), la harira, le msemen avec du miel au petit-déjeuner... Pour vivre la vraie expérience, évitez les menus touristiques et demandez aux locaux. Quelle ville vous intéresse ?"
+        : "Moroccan food is seriously underrated — the pastilla alone will change your life. For the real experience, skip the tourist menus and find small neighbourhood restaurants where locals actually eat. Which city are you heading to?";
+    }
+    if (t.match(/hotel|riad|stay|h[eé]bergement/)) {
+      return isFr
+        ? "Un riad traditionnel dans la médina est incomparable — imaginez une cour intérieure avec fontaine, des zellijes colorés et un petit-déjeuner marocain sur la terrasse. Les prix vont de 300 à 3 000 MAD selon le niveau de luxe. Quel est votre budget ?"
+        : "Staying in a traditional riad inside the medina is absolutely the move — waking up to a courtyard fountain and rooftop breakfast beats any chain hotel. Prices range from £30 budget guesthouses to £200+ boutique luxury. What's your rough budget?";
+    }
+    if (t.match(/when|quand|saison|season|weather|m[eé]t[eé]o|chaud|cold|hot/)) {
+      return isFr
+        ? "La meilleure période est le printemps (mars-mai) et l'automne (sept-nov) — temps parfait, ni trop chaud ni trop froid. L'été est intense dans les villes intérieures mais la côte reste agréable. Quand pensez-vous partir ?"
+        : "Spring (March-May) and autumn (September-November) are genuinely magic — warm sunny days with cool evenings and manageable crowds. Summer works for the coast but interior cities get seriously hot. When are you thinking of going?";
+    }
+    if (t.match(/hello|hi |hey|bonjour|salut|salam|labas|marhaba/)) {
+      return isFr
+        ? "Bonjour ! Je suis Amira, votre concierge voyage pour le Maroc. Chefchaouen, Marrakech, le Sahara... qu'est-ce qui vous fait rêver ?"
+        : "Hey! I'm Amira, your Morocco travel guide. Whether it's the Sahara dunes, the blue streets of Chefchaouen, or a Marrakech riad — where does your imagination take you?";
     }
 
-    if (text.includes("add") && (text.includes("trip") || text.includes("planner"))) {
-      return "I've added those suggestions directly to your active planner! You can view them on your map. What's next on our planning list?";
-    }
-
-    // Default conversational variations
-    const defaultEn = [
-      "That sounds wonderful. Based on your preferences, I'd suggest blending local culture with a bit of relaxation. What kind of vibe are you looking for?",
-      "I can definitely arrange that! To personalize this, are you traveling solo, with a partner, or family?",
-      "Interesting. Morocco has so much to offer for that style of travel. Do you prefer luxury riads or more authentic, budget-friendly options?",
-      "I see! To tailor my recommendations perfectly, roughly how many days are you planning to stay in Morocco?"
+    const enPool = [
+      "Great question — it really depends on your travel style. Are you someone who loves getting lost in ancient medinas, or do you prefer breathing room and nature?",
+      "Morocco has so many incredible layers. To give you the best suggestion, roughly how many days do you have and what vibe are you after — adventure, culture, relaxation, or a mix?",
+      "I love where this is heading. What matters most to you — food, history, scenery, or luxury stays? That'll help me give you something really tailored.",
     ];
-    
-    const defaultFr = [
-      "C'est une excellente idée. Je vous suggère de mêler culture locale et détente. Quelle ambiance recherchez-vous exactement ?",
-      "Je peux certainement organiser cela ! Voyagez-vous seul, en couple ou en famille ?",
-      "Intéressant. Le Maroc a tellement à offrir. Préférez-vous des riads de luxe ou des options plus authentiques ?",
-      "Je vois ! Pour personnaliser mes recommandations, combien de jours prévoyez-vous de rester au Maroc ?"
+    const frPool = [
+      "Bonne question ! Cela dépend vraiment de votre style de voyage. Vous aimez vous perdre dans les médinas ou vous préférez plus d'espace et de nature ?",
+      "Le Maroc a tellement à offrir. Pour vous donner la meilleure recommandation, combien de jours avez-vous et quel type d'expérience recherchez-vous ?",
+      "J'adore cette discussion. Qu'est-ce qui compte le plus pour vous : la gastronomie, l'histoire, les paysages ou le luxe ?",
     ];
-    
-    if (isFr) return defaultFr[Math.floor(Math.random() * defaultFr.length)];
-    return defaultEn[Math.floor(Math.random() * defaultEn.length)];
+
+    const pool = isFr ? frPool : enPool;
+    return pool[Math.floor(Math.random() * pool.length)];
   } catch {
-    return "I'm your Moroccan travel concierge. How can I assist you today?";
+    return "I'm Amira, your Morocco travel companion. Tell me what you're dreaming of and I'll help make it happen!";
+
   }
 };
 

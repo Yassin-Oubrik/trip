@@ -117,175 +117,265 @@ const GRADIENT_FALLBACKS = [
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='900'%3E%3CdefinS%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230d1117'/%3E%3Cstop offset='50%25' stop-color='%230f3460'/%3E%3Cstop offset='100%25' stop-color='%2316213e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23g)' width='1400' height='900'/%3E%3C/svg%3E",
 ];
 
+class ImageRegistry {
+  constructor() {
+    this.used = new Set();
+    this.counters = {};
+  }
+
+  reset() {
+    this.used.clear();
+    this.counters = {};
+  }
+
+  getFreshImage(pool = [], categoryKey = "default") {
+    if (!Array.isArray(pool) || pool.length === 0) {
+      return "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80";
+    }
+
+    // Try to find an image in the pool that hasn't been used in this request/session
+    const unused = pool.filter((img) => !this.used.has(img));
+    if (unused.length > 0) {
+      const chosen = unused[0];
+      this.used.add(chosen);
+      return chosen;
+    }
+
+    // If all are used, wrap around using the category index to rotate beautifully
+    if (this.counters[categoryKey] === undefined) {
+      this.counters[categoryKey] = 0;
+    }
+    const index = this.counters[categoryKey] % pool.length;
+    this.counters[categoryKey]++;
+    return pool[index];
+  }
+}
+
+export const activeImageRegistry = new ImageRegistry();
+
 /**
  * Context-aware image library — maps activity/experience categories
- * to premium curated Unsplash images.
- * Each key has a primary + fallback URL.
+ * to premium, authentic, high-quality Moroccan Unsplash visual pools.
  */
 export const CONTEXT_IMAGE_MAP = {
   // ── Dining & Food ─────────────────────────────────────────────────────────
   restaurant: [
-    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1564507592937-25994a9015b2?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
   ],
   dining: [
-    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1564507592937-25994a9015b2?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
   ],
   lunch: [
-    "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1564507592937-25994a9015b2?auto=format&fit=crop&w=1200&q=80",
   ],
   dinner: [
-    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1564507592937-25994a9015b2?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
   ],
   cafe: [
-    "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1564507592937-25994a9015b2?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1200&q=80",
   ],
   rooftop: [
-    "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80",
   ],
   tagine: [
-    "https://images.unsplash.com/photo-1516901408081-6fcb1e28e854?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=1200&q=80",
   ],
   // ── Accommodation ────────────────────────────────────────────────────────
   hotel: [
-    "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1598935888738-cd2622bcd437?auto=format&fit=crop&w=1200&q=80",
   ],
   riad: [
-    "https://images.unsplash.com/photo-1598935888738-cd2622bcd437?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1540541338537-1220059a3c8a?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1598935888738-cd2622bcd437?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1200&q=80",
   ],
   villa: [
-    "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80",
   ],
   // ── Wellness & Culture ──────────────────────────────────────────────────
   hammam: [
-    "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=1200&q=80",
   ],
   spa: [
-    "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=1200&q=80",
   ],
   souk: [
-    "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1490197415175-074fd86b1fcc?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1490197415175-074fd86b1fcc?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1200&q=80",
   ],
   market: [
-    "https://images.unsplash.com/photo-1490197415175-074fd86b1fcc?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1490197415175-074fd86b1fcc?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1200&q=80",
   ],
   mosque: [
-    "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1567601380901-7db4f9f23be7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
   ],
   museum: [
-    "https://images.unsplash.com/photo-1573648952759-0d5d7e7b9eb0?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1624439762564-2b71d3af5793?auto=format&fit=crop&w=1200&q=80",
   ],
   garden: [
-    "https://images.unsplash.com/photo-1585320806297-9794b3e4aaae?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1527856263669-12c3a0af2aa6?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1527856263669-12c3a0af2aa6?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1585320806297-9794b3e4aaae?auto=format&fit=crop&w=1200&q=80",
   ],
   medina: [
-    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1200&q=80",
   ],
   palace: [
-    "https://images.unsplash.com/photo-1624439762564-2b71d3af5793?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1624439762564-2b71d3af5793?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
   ],
   // ── Desert & Adventure ───────────────────────────────────────────────────
   desert: [
-    "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1489493887462-402b72644d55?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1500493162928-46e93a9d6e03?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=1200&q=80",
   ],
   camel: [
-    "https://images.unsplash.com/photo-1500493162928-46e93a9d6e03?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1500493162928-46e93a9d6e03?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1489493887462-402b72644d55?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=1200&q=80",
   ],
   sahara: [
-    "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1500493162928-46e93a9d6e03?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1489493887462-402b72644d55?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1500493162928-46e93a9d6e03?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=1200&q=80",
   ],
   // ── Mountains & Nature ──────────────────────────────────────────────────
   hiking: [
-    "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
   ],
   mountain: [
-    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1200&q=80",
   ],
   waterfall: [
-    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1200&q=80",
   ],
   nature: [
-    "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80",
   ],
   // ── Ocean & Coastal ──────────────────────────────────────────────────────
   surf: [
-    "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=80",
   ],
   beach: [
-    "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=80",
   ],
   ocean: [
-    "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1200&q=80",
   ],
   port: [
-    "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80",
   ],
   // ── Arts, Music & Nightlife ──────────────────────────────────────────────
   music: [
-    "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80",
   ],
   nightlife: [
-    "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1490197415175-074fd86b1fcc?auto=format&fit=crop&w=1200&q=80",
   ],
   sunset: [
-    "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1490197415175-074fd86b1fcc?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1490197415175-074fd86b1fcc?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
   ],
   // ── Experiences & Tours ──────────────────────────────────────────────────
   cooking: [
-    "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1582234372722-50d7ccc30e5b?auto=format&fit=crop&w=1200&q=80",
   ],
   art: [
-    "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1573648952759-0d5d7e7b9eb0?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
   ],
   tea: [
-    "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=1200&q=80",
   ],
   photography: [
-    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1583417267826-aebc4d1542e1?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
   ],
   walk: [
-    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
   ],
   tour: [
-    "https://images.unsplash.com/photo-1576610616656-d3aa5d1f4534?auto=format&fit=crop&w=1400&q=80",
-    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80",
   ],
 };
 
@@ -295,7 +385,6 @@ export const CONTEXT_IMAGE_MAP = {
  */
 export const guessCategoryFromText = (text = "") => {
   const t = text.toLowerCase();
-  // Order matters — more specific terms first
   if (t.match(/hammam|bain|bath/)) return "hammam";
   if (t.match(/spa|massage|wellness|relax/)) return "spa";
   if (t.match(/riad|ryad/)) return "riad";
@@ -336,46 +425,47 @@ export const guessCategoryFromText = (text = "") => {
 };
 
 export const DEFAULT_MOROCCO_IMAGE =
-  "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80";
+  "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=80";
 
-export const getMoroccoImageByText = (text, contextText = "") => {
-  // 1. Try context-aware image first (from activity/description)
+export const getMoroccoImageByText = (text = "", contextText = "") => {
   const combinedContext = `${text || ""} ${contextText || ""}`;
   const contextCategory = guessCategoryFromText(combinedContext);
+  
   if (contextCategory && CONTEXT_IMAGE_MAP[contextCategory]) {
-    return CONTEXT_IMAGE_MAP[contextCategory][0];
+    const pool = CONTEXT_IMAGE_MAP[contextCategory];
+    return activeImageRegistry.getFreshImage(pool, contextCategory);
   }
-  // 2. Fall back to city image
+
   const lowerText = (text || "").toLowerCase();
   const city = MOROCCO_CITIES.find((item) =>
     lowerText.includes(item.toLowerCase())
   );
-  return city ? CITY_IMAGE_MAP[city] ?? DEFAULT_MOROCCO_IMAGE : DEFAULT_MOROCCO_IMAGE;
+  if (city && CITY_IMAGE_MAP[city]) {
+    return CITY_IMAGE_MAP[city];
+  }
+
+  return DEFAULT_MOROCCO_IMAGE;
 };
 
-/**
- * Returns ordered array of image URLs to try (primary → secondary → final fallback).
- * Used by <SmartImage /> to progressively try sources.
- */
-export const getImageFallbackChain = (text, contextText = "") => {
+export const getImageFallbackChain = (text = "", contextText = "") => {
   const combinedContext = `${text || ""} ${contextText || ""}`;
   const contextCategory = guessCategoryFromText(combinedContext);
-  // 1. Context images (most specific)
+  
   const contextUrls = contextCategory ? (CONTEXT_IMAGE_MAP[contextCategory] || []) : [];
-  // 2. City images
+  
   const lowerText = (text || "").toLowerCase();
   const city = MOROCCO_CITIES.find((item) =>
     lowerText.includes(item.toLowerCase())
   );
   const primary = city ? CITY_IMAGE_MAP[city] : null;
   const secondary = city ? CITY_IMAGE_FALLBACK[city] : null;
-  // Build the chain: context → city primary → city secondary → default
+
   return [
     ...contextUrls,
     primary,
     secondary,
     DEFAULT_MOROCCO_IMAGE,
-  ].filter((url, i, arr) => Boolean(url) && arr.indexOf(url) === i); // deduplicate
+  ].filter((url, i, arr) => Boolean(url) && arr.indexOf(url) === i);
 };
 
 export const MOROCCO_DESTINATIONS = [
@@ -411,6 +501,7 @@ export const MOROCCO_DESTINATIONS = [
 ];
 
 export const buildMockTripData = (location, noOfDays, traveler, budget) => {
+  activeImageRegistry.reset();
   const city = MOROCCO_CITIES.find(
     (item) => item.toLowerCase() === (location || "").trim().toLowerCase()
   )
@@ -422,22 +513,22 @@ export const buildMockTripData = (location, noOfDays, traveler, budget) => {
   return {
     hotel_options: [
       {
-        name: `Riad ${city} Médina`,
+        name: `Riad ${city} Médina Luxury`,
         address: `Old Medina, ${city}, Morocco`,
         price: budget === "Luxury" ? "1200 MAD / night" : "650 MAD / night",
-        image_url: getMoroccoImageByText(city, "riad"),
+        image_url: getMoroccoImageByText(city, "riad courtyard plunge pool"),
         geo_coordinates: "31.6295,-7.9811",
-        rating: "4.7",
-        description: "A stunning traditional riad with a central courtyard, mosaic tiles, and rooftop terrace with city views.",
+        rating: "4.8",
+        description: "A stunning luxury riad with a central courtyard plunge pool, exquisite Moroccan zellij tiles, and rooftop garden panoramic views.",
       },
       {
-        name: `${city} Luxury Hotel`,
+        name: `${city} Royal Palace Hotel`,
         address: `Hivernage District, ${city}, Morocco`,
         price: budget === "Cheap" ? "400 MAD / night" : "950 MAD / night",
-        image_url: getMoroccoImageByText(city, "hotel luxury interior"),
+        image_url: getMoroccoImageByText(city, "luxury hotel lobby resort pool"),
         geo_coordinates: "31.6295,-7.9811",
-        rating: "4.5",
-        description: "Modern 5-star hotel with a heated pool, spa, and panoramic rooftop restaurant.",
+        rating: "4.7",
+        description: "Ornate Moroccan palace style 5-star hotel with dynamic heated pool gardens, full-service hammam spa, and candlelit courtyard dining.",
       },
     ],
     itinerary: Array.from({ length: days }, (_, index) => ({
@@ -445,38 +536,38 @@ export const buildMockTripData = (location, noOfDays, traveler, budget) => {
       plan: [
         {
           time: "Morning",
-          place: `${city} Medina Walk`,
-          details: "Explore the labyrinthine medina streets, visiting artisan workshops and admiring intricate architecture.",
-          image_url: getMoroccoImageByText(city, "souk medina walk"),
+          place: `${city} Historical Medina Tour`,
+          details: "Discover historical architecture, vibrant souk artisan stalls, and ancient palaces with an expert local storyteller.",
+          image_url: getMoroccoImageByText(city, "souk market walk medina architecture"),
           geo_coordinates: "31.6295,-7.9811",
           ticket_pricing: "Free",
-          rating: "4.7",
-        },
-        {
-          time: "Lunch",
-          place: `Le Jardin Café, ${city}`,
-          details: "A charming café hidden inside a lush garden courtyard. Enjoy traditional Moroccan salads, pastilla, and fresh mint tea.",
-          image_url: getMoroccoImageByText(city, "cafe restaurant lunch garden"),
-          geo_coordinates: "31.6295,-7.9811",
-          ticket_pricing: "120–200 MAD",
-          rating: "4.6",
-        },
-        {
-          time: "Afternoon",
-          place: `${index % 2 === 0 ? `${city} Hammam & Spa` : `${city} Cultural Museum`}`,
-          details: index % 2 === 0
-            ? "Unwind with a traditional hammam ritual: black soap scrub, argan oil massage, and herbal steam bath."
-            : "Discover Moroccan heritage, ancient artifacts, and regional history through immersive exhibits.",
-          image_url: getMoroccoImageByText(city, index % 2 === 0 ? "hammam spa wellness" : "museum art culture"),
-          geo_coordinates: "31.6295,-7.9811",
-          ticket_pricing: index % 2 === 0 ? "250 MAD" : "60 MAD",
           rating: "4.8",
         },
         {
+          time: "Lunch",
+          place: `Le Jardin Courtyard Café, ${city}`,
+          details: "Enjoy traditional pastilla, fresh tagine, gourmet couscous, and chilled mint tea inside a beautifully restored garden courtyard.",
+          image_url: getMoroccoImageByText(city, "cafe restaurant lunch tagine food"),
+          geo_coordinates: "31.6295,-7.9811",
+          ticket_pricing: "120–200 MAD",
+          rating: "4.7",
+        },
+        {
+          time: "Afternoon",
+          place: index % 2 === 0 ? `${city} Royal Hammam Ritual` : `${city} Fine Arts Museum`,
+          details: index % 2 === 0
+            ? "Immerse in an authentic luxury hammam steam treatment: black soap clay scrub, custom argan oil massage, and soothing rosewater mist."
+            : "Explore beautiful collections of historic Moroccan ceramics, carpets, and Amazigh silver inside a classical palace estate.",
+          image_url: getMoroccoImageByText(city, index % 2 === 0 ? "hammam spa massage relax" : "museum art gallery culture"),
+          geo_coordinates: "31.6295,-7.9811",
+          ticket_pricing: index % 2 === 0 ? "250 MAD" : "60 MAD",
+          rating: "4.9",
+        },
+        {
           time: "Dinner",
-          place: `${city} Rooftop Restaurant`,
-          details: "Dine under the stars on a panoramic rooftop. Enjoy a 3-course Moroccan dinner with tangia, b'stilla, and rose-harissa lamb.",
-          image_url: getMoroccoImageByText(city, "rooftop dinner restaurant moroccan"),
+          place: `${city} Panoramic Rooftop Terrace`,
+          details: "Dine on fine Moroccan lamb tagine with prunes, almond briouats, and organic fruits under the stars on a candlelit terrace.",
+          image_url: getMoroccoImageByText(city, "rooftop dinner dining restaurant sunset"),
           geo_coordinates: "31.6295,-7.9811",
           ticket_pricing: "300–500 MAD",
           rating: "4.9",
@@ -489,30 +580,31 @@ export const buildMockTripData = (location, noOfDays, traveler, budget) => {
       budget,
     },
     restaurants: [
-      { name: `${city} Rooftop Dining`, cuisine: "Moroccan fusion", price_range: "250-450 MAD" },
-      { name: `${city} Traditional Kitchen`, cuisine: "Tagine and couscous", price_range: "120-220 MAD" },
+      { name: `${city} Rooftop Palace Dining`, cuisine: "Moroccan Gourmet", price_range: "250-450 MAD" },
+      { name: `${city} Historic Medina Kitchen`, cuisine: "Traditional Tagine & Couscous", price_range: "120-220 MAD" },
     ],
     local_experiences: [
-      "Traditional hammam and spa ritual",
-      "Guided souk craft tour with local artisans",
-      "Sunset tea with live Gnawa music",
+      "Traditional Royal Hammam and clay scrub ritual",
+      "Private guided historical souk walk with local artisans",
+      "Sunset rooftop mint tea ceremony with live Gnawa music background",
     ],
     transportation: [
-      "Private airport transfer",
-      "High-speed train where available",
-      "Comfort-class intercity transport",
+      "Private comfort-class airport transfer",
+      "High-speed Al Boraq train transfer where accessible",
+      "Dedicated local driver for excursions",
     ],
     best_travel_time: "March to May and September to November",
     budget_estimate: `${days * 900} to ${days * 1600} MAD per person`,
     cultural_recommendations: [
-      "Dress respectfully in historic medina areas",
-      "Carry cash for small markets",
-      "Ask before photographing locals",
+      "Dress respectfully when visiting historic quarters and holy spaces",
+      "Carry cash for custom artisan markets",
+      "Always ask politely before photographing medina locals",
     ],
   };
 };
 
 export const normalizeTripData = (rawData, fallbackArgs = {}) => {
+  activeImageRegistry.reset();
   const fallback = buildMockTripData(
     fallbackArgs.location,
     fallbackArgs.noOfDays,
@@ -546,11 +638,32 @@ export const normalizeTripData = (rawData, fallbackArgs = {}) => {
     return fallback;
   }
 
+  // ENFORCE REALISTIC, DYNAMIC MOROCCAN MEDIA POOLS IN THE ITINERARY & HOTELS
+  const enrichedHotels = hotelOptions.map((hotel) => {
+    const context = `${hotel.name || ""} ${hotel.description || ""} ${hotel.address || ""}`;
+    const category = context.toLowerCase().includes("riad") ? "riad courtyard pool plung pool" : "hotel luxury interior resort lobby";
+    return {
+      ...hotel,
+      image_url: getMoroccoImageByText(fallbackArgs.location || hotel.address, category),
+    };
+  });
+
+  const enrichedItinerary = safeItinerary.map((dayItem) => ({
+    ...dayItem,
+    plan: dayItem.plan.map((item) => {
+      const context = `${item.place || ""} ${item.details || ""} ${item.time || ""}`;
+      return {
+        ...item,
+        image_url: getMoroccoImageByText(fallbackArgs.location || item.place, context),
+      };
+    }),
+  }));
+
   return {
     ...fallback,
     ...rawData,
-    hotel_options: hotelOptions,
-    itinerary: safeItinerary,
+    hotel_options: enrichedHotels,
+    itinerary: enrichedItinerary,
     metadata: {
       ...(rawData.metadata || {}),
       source: rawData?.metadata?.source || "ai",

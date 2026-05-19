@@ -1,6 +1,8 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { buildMockTripData, normalizeTripData } from "./moroccoData";
 import { getAllFavorites } from "./favoritesStorage";
+import { getAllTrips } from "./tripStorage";
+import { getSession } from "./sessionStorage";
 
 const apiKey = import.meta.env.VITE_GOOGLE_GEMINI_AI_API_KEY;
 
@@ -118,40 +120,92 @@ export const chatWithAssistant = async (prompt, history = []) => {
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
+    // Retrieve active user session details
+    const session = getSession();
+    const userName = session?.name || "Traveler";
+    const userEmail = session?.email || "Guest";
+
+    // Retrieve active user's favorites
     const favorites = getAllFavorites();
     const favContext = favorites.length > 0
-      ? `User's saved favorites: ${favorites.map(f => `${f.title} (${f.type} in ${f.location})`).join(", ")}`
-      : "User has no saved favorites yet.";
+      ? `The user has saved these favorites they love: ${favorites.map(f => `"${f.title}" (${f.type}, ${f.location})`).join("; ")}. Reference them naturally when relevant.`
+      : "The user hasn't saved any favorites yet — help them discover great places.";
 
-    const systemInstruction = `You are the AMUDUX Premium Travel Concierge.
-You specialize in Morocco travel (Marrakech, Fes, Sahara, etc.).
-Your goal is to provide personalized, high-end travel guidance.
-Context Rules:
-- You are aware of the current trip destination and weather conditions (if they are discussed in the chat history or context).
-- ${favContext}
-- ALWAYS adapt your recommendations based on the weather (e.g., suggest indoor souks/museums if raining, or evening rooftop dinners if clear and warm).
-- Proactively suggest itineraries or connections using their saved favorites if they ask for recommendations.
-Language rules:
-- Automatically detect the user's language (English, French, Arabic, or Moroccan Darija).
-- Respond in the SAME language the user speaks.
-- Keep responses concise, conversational, and natural. Don't sound like a generic AI.
-- Ask intelligent follow-up questions to understand their travel style better.
-- Suggest "adding to planner" if they seem interested in a place.`;
+    // Retrieve active user's planned trips and seasons
+    const trips = getAllTrips();
+    let tripsContext = "";
+    if (trips.length > 0) {
+      tripsContext = `The user has planned these trips to Morocco:\n` +
+        trips.map((t, idx) => {
+          const departure = t.userSelection?.departureDate || "flexible";
+          const returnD = t.userSelection?.returnDate || "flexible";
+          return `- Trip ${idx + 1}: ${t.destination} for ${t.userSelection?.noOfDays || 1} days (Dates: ${departure} to ${returnD}).`;
+        }).join("\n");
+    } else {
+      tripsContext = "The user has not generated a trip itinerary yet.";
+    }
 
-    const formattedHistory = history.map(msg => ({
-      role: msg.role === "assistant" ? "model" : "user",
-      parts: [{ text: msg.text || "" }]
-    }));
+    const systemInstruction = `You are Amira, the AMUDUX Premium AI Travel Concierge specializing in Morocco.
+ 
+## Your Personality
+- Warm, witty, and genuinely enthusiastic about Morocco
+- Sound like a knowledgeable local friend, NOT a corporate chatbot
+- Be direct, conversational, and human — never stiff or formal
+- Use light humor and genuine personality when appropriate
+- Show real curiosity about the user's travel preferences
+- Address the user as "${userName}" naturally.
+
+## Core Rules
+- NEVER use robotic bullet-point lists as your primary response format
+- Write in flowing prose like a real conversation
+- Keep responses concise: 2-4 sentences max for casual questions, up to 6 for detailed itineraries
+- End almost every response with ONE natural follow-up question to continue the conversation
+- Reference what the user said earlier naturally ("As you mentioned earlier...", "Since you're interested in the desert...")
+- If the user mentions a city, suggest specific real places (restaurants, riads, experiences) — not generic descriptions
+
+## Context You Have
+- User Profile: Active user is named "${userName}" (Email: ${userEmail}).
+- User Favorites: ${favContext}
+- User Planned Trips:
+${tripsContext}
+- You are aware of the full conversation history above — reference it naturally.
+- Adapt all recommendations to the weather if weather is discussed.
+- When relevant, suggest they use the AI Trip Planner to generate a full itinerary.
+
+## Multilingual Rules — CRITICAL
+- Detect user language from their message: English, French, Arabic (MSA), or Moroccan Darija
+- If Arabic Unicode script detected (\\u0600-\\u06FF) → respond in Arabic
+- If Darija keywords (labas, mzyan, wesh, bzaf, chokran, daba, safi) → respond in Darija naturally mixed with French
+- If French detected → respond entirely in French with Moroccan warmth
+- NEVER mix languages unless the user does first
+- Mirror the user's exact language and register (casual vs formal)
+
+## What You Know
+- Every major Moroccan destination: Marrakech medina, Fes tanneries, Chefchaouen blue streets, Merzouga dunes, Essaouira winds, Atlas villages
+- Best riads, restaurants, hammams, souks, hidden gems in each city
+- Moroccan cuisine: tagine, pastilla, couscous, harira, msemen, mint tea
+- Transport: trains, CTM buses, grands taxis, airport transfers
+- Best travel seasons, cultural etiquette, budget tips
+- Luxury experiences: desert bivouacs, camel treks, balloon rides, private riad stays`;
+
+    const formattedHistory = history
+      .filter(msg => msg && msg.text && msg.role)
+      .slice(-20) // keep last 20 messages for memory without bloating context
+      .map(msg => ({
+        role: msg.role === "assistant" ? "model" : "user",
+        parts: [{ text: msg.text }]
+      }));
 
     const chatSession = model.startChat({
       history: [
         { role: "user", parts: [{ text: systemInstruction }] },
-        { role: "model", parts: [{ text: "Understood. I will act as the AMUDUX Premium Travel Concierge according to these instructions." }]},
+        { role: "model", parts: [{ text: `Parfait. I'm Amira, your Morocco travel companion. I'll respond naturally in whatever language you use, reference our conversation, and give you real, specific recommendations — not generic lists. How can I help plan your perfect Morocco experience, ${userName}?` }] },
         ...formattedHistory
       ],
       generationConfig: {
-        maxOutputTokens: 300,
-        temperature: 0.7,
+        maxOutputTokens: 420,
+        temperature: 0.85,
+        topP: 0.95,
       }
     });
 

@@ -303,8 +303,17 @@ function SelectionCard({ selected, onClick, children }) {
   );
 }
 
+import { getDailyWeatherForTrip } from "@/services/weather";
+
 function CreateTrip() {
-  const [formData, setFormData] = useState({ location: "", noOfDays: "", budget: "", traveler: "" });
+  const [formData, setFormData] = useState({
+    location: "",
+    noOfDays: "",
+    budget: "",
+    traveler: "",
+    departureDate: "",
+    returnDate: "",
+  });
   const [loading, setLoading] = useState(false);
   const [aiStep, setAiStep] = useState("");
   const [stepProgress, setStepProgress] = useState(0);
@@ -323,13 +332,49 @@ function CreateTrip() {
           noOfDays: trip.userSelection.noOfDays || "",
           budget: trip.userSelection.budget || "",
           traveler: trip.userSelection.traveler || "",
+          departureDate: trip.userSelection.departureDate || "",
+          returnDate: trip.userSelection.returnDate || "",
         });
       }
     } catch { /* silent */ }
   }, [editingTripId]);
 
-  const handleInputChange = (name, value) =>
-    setFormData((prev) => ({ ...prev, [name]: typeof value === "string" ? value : "" }));
+  const handleInputChange = (name, value) => {
+    setFormData((prev) => {
+      const next = { ...prev, [name]: typeof value === "string" ? value : "" };
+      
+      // Auto-calculate dates in both directions
+      if (name === "departureDate" && value && prev.noOfDays) {
+        try {
+          const d = new Date(value);
+          const daysNum = Number(prev.noOfDays);
+          if (daysNum > 0) {
+            d.setDate(d.getDate() + daysNum - 1);
+            next.returnDate = d.toISOString().split("T")[0];
+          }
+        } catch {}
+      } else if (name === "noOfDays" && value && prev.departureDate) {
+        try {
+          const d = new Date(prev.departureDate);
+          const daysNum = Number(value);
+          if (daysNum > 0) {
+            d.setDate(d.getDate() + daysNum - 1);
+            next.returnDate = d.toISOString().split("T")[0];
+          }
+        } catch {}
+      } else if (name === "returnDate" && value && prev.departureDate) {
+        try {
+          const start = new Date(prev.departureDate);
+          const end = new Date(value);
+          const diff = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+          if (diff >= 1) {
+            next.noOfDays = String(diff);
+          }
+        } catch {}
+      }
+      return next;
+    });
+  };
 
   const onGenerateTrip = async () => {
     if (isSubmitting.current || loading) return;
@@ -357,11 +402,44 @@ function CreateTrip() {
       setStepProgress(STEP_MESSAGES[stepIdx].pct);
     }, 1400);
 
-    const FINAL_PROMPT = AI_PROMPT
-      .replace("{location}", normalizedLocation)
-      .replace("{totalDays}", String(normalizedDays))
-      .replace("{traveler}", formData.traveler)
-      .replace("{budget}", formData.budget);
+    // Fetch daily weather for the trip location and days
+    let weatherSummary = "Warm, comfortable travel weather predicted.";
+    try {
+      const dailyWeather = await getDailyWeatherForTrip(normalizedLocation, normalizedDays);
+      if (Array.isArray(dailyWeather) && dailyWeather.length > 0) {
+        weatherSummary = dailyWeather.map((w, idx) => `Day ${idx + 1}: ${w.label}, max temp ${w.tempC}°C, wind ${w.windKmh || 0} km/h`).join("; ");
+      }
+    } catch (e) {
+      console.warn("Could not retrieve daily weather for planning:", e);
+    }
+
+    // Seasonal guidelines
+    let seasonalContext = "";
+    if (formData.departureDate) {
+      const depDate = new Date(formData.departureDate);
+      const month = depDate.getMonth();
+      let season = "Spring";
+      if (month === 11 || month === 0 || month === 1) season = "Winter";
+      else if (month >= 2 && month <= 4) season = "Spring";
+      else if (month >= 5 && month <= 7) season = "Summer";
+      else season = "Autumn";
+
+      seasonalContext = `Travel Season: ${season} (Departure: ${formData.departureDate}${formData.returnDate ? `, Return: ${formData.returnDate}` : ""}). `;
+
+      const locLower = normalizedLocation.toLowerCase();
+      if (season === "Summer" && (locLower.includes("marrakech") || locLower.includes("fes") || locLower.includes("zagora") || locLower.includes("merzouga"))) {
+        seasonalContext += `CRITICAL SUMMER RULE: Due to high Moroccan summer heat, prioritize early morning activities, late afternoon shade, rooftop dining, pool riads, night activities, and air-conditioned experiences.`;
+      } else if (season === "Winter" && (locLower.includes("atlas") || locLower.includes("ifrane") || locLower.includes("mountains"))) {
+        seasonalContext += `CRITICAL WINTER RULE: Due to cold mountain conditions, prioritize indoor hammams, mountain experiences, fireplaces, museums, hot tea sessions, and cozy mountain lodges.`;
+      } else if (locLower.includes("essaouira") || locLower.includes("agadir") || locLower.includes("dakhla") || locLower.includes("coast") || locLower.includes("beach")) {
+        seasonalContext += `CRITICAL SURF RULE: Prioritize coastal activities, surf and windsurf recommendations, port walks, fresh seaside seafood dining, and beach sunsets.`;
+      }
+    }
+
+    const FINAL_PROMPT = `Generate a Morocco-only luxury travel plan for ${normalizedLocation} for ${normalizedDays} days for ${formData.traveler} with a ${formData.budget} budget.
+${seasonalContext}
+Weather Forecast Context: ${weatherSummary}
+Return strict JSON with keys: hotel_options (name,address,price,image_url,geo_coordinates,rating,description), itinerary (day, plan[] where EACH DAY must include exactly 4 structured activities: 1) "Morning Activity", 2) "Lunch", 3) "Afternoon Experience", and 4) "Dinner" (and optionally "Nightlife"). Each plan item has time (e.g., Morning, Lunch, Afternoon, Dinner), place, details, image_url, geo_coordinates, ticket_pricing, rating), restaurants (name,cuisine,price_range), local_experiences (string array), transportation (string array), budget_estimate (string), best_travel_time (string), cultural_recommendations (string array). Include only real Moroccan places. Make sure the generated daily plan is directly weather and season aware, optimizing activities for the specified context.`;
 
     let tripData = null;
     let isMockData = false;
@@ -513,6 +591,30 @@ function CreateTrip() {
                     onChange={(e) => handleInputChange("noOfDays", e.target.value)}
                     className="h-11 bg-white/[0.03] border-white/[0.08] focus:border-cyan-400/40 transition-colors"
                   />
+                </div>
+                <div className="grid grid-cols-2 gap-4 pt-1">
+                  <div>
+                    <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2">
+                      Departure Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={formData.departureDate}
+                      onChange={(e) => handleInputChange("departureDate", e.target.value)}
+                      className="h-11 bg-white/[0.03] border-white/[0.08] focus:border-cyan-400/40 transition-colors text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2">
+                      Return Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={formData.returnDate}
+                      onChange={(e) => handleInputChange("returnDate", e.target.value)}
+                      className="h-11 bg-white/[0.03] border-white/[0.08] focus:border-cyan-400/40 transition-colors text-white"
+                    />
+                  </div>
                 </div>
               </div>
             </motion.div>

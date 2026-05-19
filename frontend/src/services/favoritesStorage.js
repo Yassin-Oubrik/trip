@@ -1,5 +1,6 @@
 import { safeGet, safeSet } from "./safeStorage";
 import { getTripById } from "./tripStorage";
+import { getSession } from "./sessionStorage";
 
 const FAVORITES_KEY = "morocco_ai_favorites";
 
@@ -10,29 +11,43 @@ const dispatchFavoritesEvent = () => {
   }
 };
 
+export const getAllFavoritesRaw = () => {
+  const raw = safeGet(FAVORITES_KEY, []);
+  return Array.isArray(raw) ? raw : [];
+};
+
 /**
  * Normalizes legacy string favorites into objects and fetches trip details.
  */
 export const getAllFavorites = () => {
-  const rawFavorites = safeGet(FAVORITES_KEY, []);
-  if (!Array.isArray(rawFavorites)) return [];
+  const rawFavorites = getAllFavoritesRaw();
+  const session = getSession();
+  const userId = session ? session.email : "guest";
 
-  const normalized = rawFavorites.map((item) => {
-    // Legacy migration: if it's a string, it's a trip ID
+  const userRawFavorites = rawFavorites.filter((item) => {
+    if (typeof item === "string") {
+      const trip = getTripById(item);
+      return trip && (trip.userId || "guest") === userId;
+    }
+    return item && (item.userId || "guest") === userId;
+  });
+
+  const normalized = userRawFavorites.map((item) => {
     if (typeof item === "string") {
       const trip = getTripById(item);
       return {
         id: item,
+        userId,
         type: "trip",
-        title: trip?.userSelection?.location?.label || "Saved Trip",
-        location: trip?.userSelection?.location?.label || "Morocco",
+        title: trip?.userSelection?.location || "Saved Trip",
+        location: trip?.userSelection?.location || "Morocco",
         image: trip?.userSelection?.location?.photoUrl || null,
         description: `A ${trip?.userSelection?.noOfDays || 1}-day trip for ${
           trip?.userSelection?.traveler || "someone"
         } with a ${trip?.userSelection?.budget || "standard"} budget.`,
         rating: null,
         dateSaved: trip?.createdAt || new Date().toISOString(),
-        meta: trip, // keep the full trip for reference
+        meta: trip,
       };
     }
     return item;
@@ -44,17 +59,21 @@ export const getAllFavorites = () => {
 export const addFavorite = (favoriteObj) => {
   if (!favoriteObj || !favoriteObj.id) return false;
   
-  const rawFavorites = safeGet(FAVORITES_KEY, []);
-  if (!Array.isArray(rawFavorites)) return false;
+  const rawFavorites = getAllFavoritesRaw();
+  const session = getSession();
+  const userId = session ? session.email : "guest";
 
   // Prevent duplicates (comparing IDs and types)
-  const exists = rawFavorites.some(
-    (item) => (typeof item === "string" ? item === favoriteObj.id : item.id === favoriteObj.id)
-  );
+  const exists = rawFavorites.some((item) => {
+    const itemId = typeof item === "string" ? item : item.id;
+    const itemUserId = typeof item === "string" ? "guest" : (item.userId || "guest");
+    return itemId === favoriteObj.id && itemUserId === userId;
+  });
 
   if (exists) return false;
 
-  const newFavorites = [{ ...favoriteObj, dateSaved: new Date().toISOString() }, ...rawFavorites];
+  const favWithUser = { ...favoriteObj, userId };
+  const newFavorites = [{ ...favWithUser, dateSaved: new Date().toISOString() }, ...rawFavorites];
   safeSet(FAVORITES_KEY, newFavorites);
   dispatchFavoritesEvent();
   return true;
@@ -62,12 +81,14 @@ export const addFavorite = (favoriteObj) => {
 
 export const removeFavorite = (id) => {
   if (!id) return false;
-  const rawFavorites = safeGet(FAVORITES_KEY, []);
-  if (!Array.isArray(rawFavorites)) return false;
+  const rawFavorites = getAllFavoritesRaw();
+  const session = getSession();
+  const userId = session ? session.email : "guest";
 
   const nextFavorites = rawFavorites.filter((item) => {
-    if (typeof item === "string") return item !== id;
-    return item.id !== id;
+    const itemId = typeof item === "string" ? item : item.id;
+    const itemUserId = typeof item === "string" ? "guest" : (item.userId || "guest");
+    return !(itemId === id && itemUserId === userId);
   });
 
   safeSet(FAVORITES_KEY, nextFavorites);
@@ -77,12 +98,14 @@ export const removeFavorite = (id) => {
 
 export const isFavorite = (id) => {
   if (!id) return false;
-  const rawFavorites = safeGet(FAVORITES_KEY, []);
-  if (!Array.isArray(rawFavorites)) return false;
+  const rawFavorites = getAllFavoritesRaw();
+  const session = getSession();
+  const userId = session ? session.email : "guest";
 
   return rawFavorites.some((item) => {
-    if (typeof item === "string") return item === id;
-    return item.id === id;
+    const itemId = typeof item === "string" ? item : item.id;
+    const itemUserId = typeof item === "string" ? "guest" : (item.userId || "guest");
+    return itemId === id && itemUserId === userId;
   });
 };
 
@@ -124,9 +147,18 @@ export const toggleFavoriteTrip = (tripId) => {
     removeFavorite(tripId);
     return false;
   } else {
-    const rawFavorites = safeGet(FAVORITES_KEY, []);
-    safeSet(FAVORITES_KEY, [tripId, ...rawFavorites]);
+    const rawFavorites = getAllFavoritesRaw();
+    const session = getSession();
+    const userId = session ? session.email : "guest";
+    const newFavItem = {
+      id: tripId,
+      userId,
+      type: "trip",
+      dateSaved: new Date().toISOString(),
+    };
+    safeSet(FAVORITES_KEY, [newFavItem, ...rawFavorites]);
     dispatchFavoritesEvent();
     return true;
   }
 };
+
