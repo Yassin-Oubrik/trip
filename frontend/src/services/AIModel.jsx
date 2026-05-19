@@ -1,42 +1,61 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { buildMockTripData, normalizeTripData } from "./moroccoData";
 import { getAllFavorites } from "./favoritesStorage";
 
-const apiKey = import.meta.env.VITE_GOOGLE_GEMINI_AI_API_KEY;
-
-// ─── Module-level singleton — instantiated once, reused forever ───────────────
-const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
+// Use OpenRouter API key, fallback to existing Gemini key if needed
+const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY || import.meta.env.VITE_GOOGLE_GEMINI_AI_API_KEY;
+const defaultModel = import.meta.env.VITE_OPENROUTER_MODEL || "google/gemini-2.5-pro";
 
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 15000;
 
 /**
- * Attempt a single AI generation with timeout.
+ * Attempt a single AI generation with timeout using OpenRouter.
  */
 const attemptGeneration = async (prompt) => {
-  const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
-    generationConfig: {
-      responseMimeType: "application/json",
-    },
-  });
+  const requestBody = {
+    model: defaultModel,
+    messages: [
+      { role: "user", content: prompt }
+    ],
+    response_format: { type: "json_object" }
+  };
 
-  const timeoutPromise = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error("Request timed out")), TIMEOUT_MS)
-  );
-  const result = await Promise.race([
-    model.generateContent(prompt),
-    timeoutPromise,
-  ]);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-  const text = result?.response?.text?.() || "{}";
-  let parsed;
   try {
-    parsed = JSON.parse(text);
-  } catch {
-    parsed = null;
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "HTTP-Referer": window.location.origin || "http://localhost",
+        "X-Title": "AMUDUX",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(requestBody),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      throw new Error(`OpenRouter API Error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const text = data.choices?.[0]?.message?.content || "{}";
+    
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+    return parsed;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
   }
-  return parsed;
 };
 
 /**
@@ -109,15 +128,13 @@ export const generateTripData = async ({
 };
 
 /**
- * Chat with the AMUDUX AI Assistant
+ * Chat with the AMUDUX AI Assistant via OpenRouter
  * Maintains history and supports multilingual contextual discussions.
  */
 export const chatWithAssistant = async (prompt, history = []) => {
-  if (!apiKey || !genAI) return null;
+  if (!apiKey) return null;
 
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
     const favorites = getAllFavorites();
     const favContext = favorites.length > 0
       ? `User's saved favorites: ${favorites.map(f => `${f.title} (${f.type} in ${f.location})`).join(", ")}`
@@ -132,39 +149,53 @@ Context Rules:
 - ALWAYS adapt your recommendations based on the weather (e.g., suggest indoor souks/museums if raining, or evening rooftop dinners if clear and warm).
 - Proactively suggest itineraries or connections using their saved favorites if they ask for recommendations.
 Language rules:
-- Automatically detect the user's language (English, French, Arabic, or Moroccan Darija).
-- Respond in the SAME language the user speaks.
+- YOU MUST RESPOND IN FRENCH AT ALL TIMES, REGARDLESS OF THE LANGUAGE THE USER SPEAKS.
 - Keep responses concise, conversational, and natural. Don't sound like a generic AI.
 - Ask intelligent follow-up questions to understand their travel style better.
 - Suggest "adding to planner" if they seem interested in a place.`;
 
     const formattedHistory = history.map(msg => ({
-      role: msg.role === "assistant" ? "model" : "user",
-      parts: [{ text: msg.text || "" }]
+      role: msg.role === "assistant" ? "assistant" : "user",
+      content: msg.text || ""
     }));
 
-    const chatSession = model.startChat({
-      history: [
-        { role: "user", parts: [{ text: systemInstruction }] },
-        { role: "model", parts: [{ text: "Understood. I will act as the AMUDUX Premium Travel Concierge according to these instructions." }]},
-        ...formattedHistory
-      ],
-      generationConfig: {
-        maxOutputTokens: 300,
-        temperature: 0.7,
-      }
+    const messages = [
+      { role: "system", content: systemInstruction },
+      { role: "assistant", content: "Understood. I will act as the AMUDUX Premium Travel Concierge according to these instructions." },
+      ...formattedHistory,
+      { role: "user", content: prompt }
+    ];
+
+    const requestBody = {
+      model: defaultModel,
+      messages: messages,
+      temperature: 0.7,
+      max_tokens: 300,
+    };
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "HTTP-Referer": window.location.origin || "http://localhost",
+        "X-Title": "AMUDUX",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(requestBody),
+      signal: controller.signal
     });
 
-    const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("Request timed out")), TIMEOUT_MS)
-    );
+    clearTimeout(timeoutId);
 
-    const result = await Promise.race([
-      chatSession.sendMessage(prompt),
-      timeoutPromise,
-    ]);
+    if (!response.ok) {
+      throw new Error(`OpenRouter API Error: ${response.status}`);
+    }
 
-    return result.response.text();
+    const data = await response.json();
+    return data.choices?.[0]?.message?.content || null;
   } catch (error) {
     console.error("[AI Chat] Error:", error);
     return null;

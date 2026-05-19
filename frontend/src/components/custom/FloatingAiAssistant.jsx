@@ -13,17 +13,17 @@ import { toast } from "sonner";
 const CHAT_STORAGE_KEY = "amudux_chat_history_v2";
 
 const QUICK_PROMPTS = [
-  "Best 4 days in Marrakech",
-  "Luxury desert + riad plan",
-  "Family trip from Casablanca",
-  "Best season to visit",
-  "Hidden gems in Fes",
-  "Parle-tu français ?",
+  "4 jours à Marrakech",
+  "Désert de luxe + riad",
+  "Voyage en famille de Casablanca",
+  "Meilleure saison pour visiter",
+  "Joyaux cachés à Fès",
+  "Que recommandez-vous ?",
 ];
 
 const WELCOME_MESSAGE = {
   role: "assistant",
-  text: "Welcome to AMUDUX AI. I'm your premium travel concierge. How can I perfect your Morocco journey today?",
+  text: "Bienvenue sur AMUDUX AI. Je suis votre concierge de voyage personnel. Comment puis-je parfaire votre voyage au Maroc aujourd'hui ?",
 };
 
 // Language detection for speech synthesis & recognition
@@ -49,56 +49,33 @@ const detectLanguage = (text) => {
 const getFallbackAiReply = (prompt) => {
   try {
     const text = (prompt || "").toLowerCase();
-    const isFr = detectLanguage(text) === "fr-FR";
-    const isAr = detectLanguage(text) === "ar-SA";
     
-    if (isAr) {
-      return "مرحبا! أنا مساعدك الشخصي للسفر في المغرب. كيف يمكنني مساعدتك اليوم؟";
-    }
-
     // Greeting
-    if (text.includes("hello") || text.includes("hi") || text.includes("bonjour") || text.includes("salut")) {
-      return isFr 
-        ? "Bonjour ! Je suis votre concierge de voyage personnel. Avez-vous une destination en tête pour le Maroc ?"
-        : "Hello! I'm your personal travel concierge. Do you have a specific Moroccan destination in mind?";
+    if (text.includes("hello") || text.includes("hi") || text.includes("bonjour") || text.includes("salut") || text.includes("salam")) {
+      return "Bonjour ! Je suis votre concierge de voyage personnel. Avez-vous une destination en tête pour le Maroc ?";
     }
 
     if (text.includes("marrakech")) {
-      return isFr 
-        ? "Excellent choix. Marrakech est magique. Pour une première visite, la Médina et le Jardin Majorelle sont incontournables. Souhaitez-vous que je vous suggère des restaurants en terrasse pour le coucher du soleil ?"
-        : "Excellent choice. Marrakech is magical! For a first visit, the Medina and Majorelle Garden are must-sees. Would you like me to suggest some rooftop restaurants for sunset?";
+      return "Excellent choix. Marrakech est magique. Pour une première visite, la Médina et le Jardin Majorelle sont incontournables. Souhaitez-vous que je vous suggère des restaurants en terrasse pour le coucher du soleil ?";
     }
     
     if (text.includes("desert") || text.includes("sahara") || text.includes("merzouga")) {
-      return isFr
-        ? "Le désert est une expérience inoubliable. Je recommande vivement un camp de luxe à Merzouga sous les étoiles, avec balade à dos de chameau. Voulez-vous que je l'ajoute à votre itinéraire ?"
-        : "The desert is an unforgettable experience. I highly recommend a luxury camp in Merzouga under the stars, with a camel trek. Shall I add this to your itinerary?";
+      return "Le désert est une expérience inoubliable. Je recommande vivement un camp de luxe à Merzouga sous les étoiles, avec balade à dos de chameau. Voulez-vous que je l'ajoute à votre itinéraire ?";
     }
 
-    if (text.includes("restaurant") || text.includes("food") || text.includes("eat") || text.includes("manger")) {
-      return isFr
-        ? "La gastronomie marocaine est incroyable ! Des tajines parfumés au couscous traditionnel du vendredi. Avez-vous des préférences alimentaires, comme végétarien ou sans gluten ?"
-        : "Moroccan gastronomy is incredible! From fragrant tagines to traditional Friday couscous. Do you have any dietary preferences, like vegetarian or gluten-free?";
+    if (text.includes("restaurant") || text.includes("food") || text.includes("eat") || text.includes("manger") || text.includes("nourriture")) {
+      return "La gastronomie marocaine est incroyable ! Des tajines parfumés au couscous traditionnel du vendredi. Avez-vous des préférences alimentaires, comme végétarien ou sans gluten ?";
     }
 
     if (text.includes("yes") || text.includes("sure") || text.includes("oui") || text.includes("ajouter")) {
-      return isFr
-        ? "Parfait, je l'ai noté pour votre voyage. Y a-t-il autre chose que vous aimeriez explorer, comme la magnifique côte atlantique ou les montagnes de l'Atlas ?"
-        : "Perfect, I've noted that down for your trip. Is there anything else you'd like to explore, like the beautiful Atlantic coast or the Atlas Mountains?";
+      return "Parfait, je l'ai noté pour votre voyage. Y a-t-il autre chose que vous aimeriez explorer, comme la magnifique côte atlantique ou les montagnes de l'Atlas ?";
     }
 
-    if (text.includes("add") && (text.includes("trip") || text.includes("planner"))) {
-      return "I've added those suggestions directly to your active planner! You can view them on your map. What's next on our planning list?";
+    if (text.includes("add") || text.includes("ajouter")) {
+      return "J'ai ajouté ces suggestions directement à votre planificateur ! Vous pouvez les voir sur votre carte. Quelle est la prochaine étape ?";
     }
 
     // Default conversational variations
-    const defaultEn = [
-      "That sounds wonderful. Based on your preferences, I'd suggest blending local culture with a bit of relaxation. What kind of vibe are you looking for?",
-      "I can definitely arrange that! To personalize this, are you traveling solo, with a partner, or family?",
-      "Interesting. Morocco has so much to offer for that style of travel. Do you prefer luxury riads or more authentic, budget-friendly options?",
-      "I see! To tailor my recommendations perfectly, roughly how many days are you planning to stay in Morocco?"
-    ];
-    
     const defaultFr = [
       "C'est une excellente idée. Je vous suggère de mêler culture locale et détente. Quelle ambiance recherchez-vous exactement ?",
       "Je peux certainement organiser cela ! Voyagez-vous seul, en couple ou en famille ?",
@@ -106,10 +83,9 @@ const getFallbackAiReply = (prompt) => {
       "Je vois ! Pour personnaliser mes recommandations, combien de jours prévoyez-vous de rester au Maroc ?"
     ];
     
-    if (isFr) return defaultFr[Math.floor(Math.random() * defaultFr.length)];
-    return defaultEn[Math.floor(Math.random() * defaultEn.length)];
+    return defaultFr[Math.floor(Math.random() * defaultFr.length)];
   } catch {
-    return "I'm your Moroccan travel concierge. How can I assist you today?";
+    return "Je suis votre concierge de voyage marocain. Comment puis-je vous aider aujourd'hui ?";
   }
 };
 
@@ -220,14 +196,14 @@ function FloatingAiAssistant() {
     }
   };
 
-  const speakText = (text, isFr = false) => {
+  const speakText = (text) => {
     if (!voiceMode && !callMode) return;
     if (!("speechSynthesis" in window)) return;
     
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    // Use dynamically detected language for the reply
-    utterance.lang = isFr ? "fr-FR" : (text.includes("مرحبا") || text.includes("المغرب")) ? "ar-SA" : "en-US";
+    // Always use French for voice synthesis
+    utterance.lang = "fr-FR";
     utterance.pitch = 1.0;
     utterance.rate = 1.0;
     
@@ -288,10 +264,10 @@ function FloatingAiAssistant() {
     setTyping(true);
     try {
       await new Promise(resolve => setTimeout(resolve, 2000));
-      const replyText = `I've analyzed ${file.name}. It looks like a great addition to your travel context. What specific details would you like to know about it?`;
+      const replyText = `J'ai analysé ${file.name}. Cela semble être un excellent ajout à votre contexte de voyage. Quels détails spécifiques aimeriez-vous savoir à ce sujet ?`;
       
       setMessages((prev) => [...prev, { role: "assistant", text: replyText }]);
-      speakText(replyText, false);
+      speakText(replyText);
     } catch (err) {
       toast.error("Failed to process document");
     } finally {
@@ -330,12 +306,11 @@ function FloatingAiAssistant() {
       setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
 
       const replyLang = detectLanguage(reply);
-      const isFr = replyLang === "fr-FR";
-      speakText(reply, isFr);
+      speakText(reply);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: "Something went wrong — please try again!" },
+        { role: "assistant", text: "Quelque chose s'est mal passé — veuillez réessayer !" },
       ]);
       if (callMode) setCallState("idle");
     } finally {
